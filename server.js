@@ -232,7 +232,7 @@ io.on('connection', (socket) => {
         if (!room || room.inMatch) return;
 
         const charIdx = Number(payload && payload.charIdx);
-        if (!Number.isInteger(charIdx) || charIdx < 0 || charIdx > 5) return;
+        if (!Number.isInteger(charIdx) || charIdx < 0 || charIdx > 9) return;
 
         if (room.p1 === socket.id) {
             room.p1Char = charIdx;
