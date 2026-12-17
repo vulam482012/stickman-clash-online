@@ -102,6 +102,7 @@ function getLobbyPayload(room, role) {
         p2Ready: room.p2Ready,
         p1Cosmetic: room.p1Cosmetic || null,
         p2Cosmetic: room.p2Cosmetic || null,
+        chaosEnabled: Boolean(room.chaosEnabled),
         opponentConnected: Boolean(room.p1 && room.p2)
     };
 }
@@ -138,6 +139,7 @@ io.on('connection', (socket) => {
             p2Ready: false,
             p1Rematch: false,
             p2Rematch: false,
+            chaosEnabled: false,
             inMatch: false
         };
         rooms.set(code, room);
@@ -291,9 +293,19 @@ io.on('connection', (socket) => {
                 p1Char: room.p1Char,
                 p2Char: room.p2Char,
                 p1Cosmetic: room.p1Cosmetic || null,
-                p2Cosmetic: room.p2Cosmetic || null
+                p2Cosmetic: room.p2Cosmetic || null,
+                chaosEnabled: Boolean(room.chaosEnabled)
             });
         }
+    });
+
+    // Bật/tắt Chaos Mode trong phòng Online
+    socket.on('set_chaos_mode', (payload) => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || room.p1 !== socket.id || room.inMatch) return;
+        room.chaosEnabled = Boolean(payload && payload.enabled);
+        emitLobbyState(room);
     });
 
     // Chuyển chế độ phòng (Đấu thường <-> Luyện Tập Online)
@@ -392,7 +404,8 @@ io.on('connection', (socket) => {
                 p1Char: room.p1Char,
                 p2Char: room.p2Char,
                 p1Cosmetic: room.p1Cosmetic || null,
-                p2Cosmetic: room.p2Cosmetic || null
+                p2Cosmetic: room.p2Cosmetic || null,
+                chaosEnabled: Boolean(room.chaosEnabled)
             });
         }
     });
