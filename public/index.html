@@ -361,10 +361,9 @@
             font-family: 'Chakra Petch', sans-serif;
             font-weight: 800;
             color: #f8fafc;
-            background: rgba(15, 23, 42, 0.56);
+            background: rgba(15, 23, 42, 0.72);
             border: 2px solid rgba(148, 163, 184, 0.45);
-            backdrop-filter: blur(6px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             touch-action: none;
             user-select: none;
             line-height: 1.05;
@@ -502,6 +501,9 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
+            <span id="fpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/50 text-sky-300">
+                📊 60 FPS
+            </span>
             <span id="pingBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
                 📶 -- ms
             </span>
@@ -589,14 +591,14 @@
 
         <!-- Thanh công cụ gọn trong chế độ Mobile Toàn Màn Hình -->
         <div id="mobileTopBar" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-            <button type="button" id="mobBtnPause" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-500/45 text-[10px] font-bold text-slate-100 backdrop-blur">⏸ Tạm dừng</button>
-            <button type="button" id="mobBtnRoster" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-500/45 text-[10px] font-bold text-slate-100 backdrop-blur">🥷 Tướng</button>
-            <button type="button" id="mobBtnHelp" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-amber-400/45 text-[10px] font-bold text-amber-200 backdrop-blur">❓</button>
-            <button type="button" id="mobBtnExitTouch" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 backdrop-blur">📱 Tắt Touch</button>
+            <button type="button" id="mobBtnPause" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-500/45 text-[10px] font-bold text-slate-100">⏸ Tạm dừng</button>
+            <button type="button" id="mobBtnRoster" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-500/45 text-[10px] font-bold text-slate-100">🥷 Tướng</button>
+            <button type="button" id="mobBtnHelp" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-amber-400/45 text-[10px] font-bold text-amber-200">❓</button>
+            <button type="button" id="mobBtnExitTouch" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-400/45 text-[10px] font-bold text-cyan-200">📱 Tắt Touch</button>
         </div>
 
         <!-- Nhắc xoay ngang máy gọn nhẹ khi cầm dọc -->
-        <div id="portraitRotateBanner" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-bold backdrop-blur-md shadow-lg whitespace-nowrap">
+        <div id="portraitRotateBanner" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[11px] font-bold shadow-lg whitespace-nowrap">
             <span>📱 Xoay ngang màn hình để chiến đấu đã nhất!</span>
             <button type="button" id="btnDismissRotate" class="px-1.5 py-0.5 rounded-full bg-slate-900/70 text-slate-200 text-[10px]">✕</button>
         </div>
@@ -652,7 +654,7 @@
         </div>
 
         <!-- Bảng công cụ Chế độ Luyện Tập (thu gọn/mở rộng, hỗ trợ cả Offline & Online) -->
-        <div id="trainingPanel" class="hidden pointer-events-auto absolute top-[72px] sm:top-[84px] left-2 sm:left-3 z-[25] w-[268px] sm:w-[310px] rounded-2xl bg-slate-950/88 backdrop-blur-md border border-amber-400/45 shadow-2xl p-2 text-[11px] text-slate-100">
+        <div id="trainingPanel" class="hidden pointer-events-auto absolute top-[72px] sm:top-[84px] left-2 sm:left-3 z-[25] w-[268px] sm:w-[310px] rounded-2xl bg-slate-950/95 border border-amber-400/45 shadow-2xl p-2 text-[11px] text-slate-100">
             <div class="flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <span class="font-display font-bold text-amber-300 truncate">🏋️ LUYỆN TẬP</span>
@@ -861,6 +863,9 @@
             </button>
             <button id="btnSound" type="button" class="game-btn">
                 <span id="soundIcon">🔊</span> <span id="soundText">Âm Thanh: Bật</span>
+            </button>
+            <button id="btnGraphics" type="button" class="game-btn">
+                <span id="graphicsIcon">✨</span> <span id="graphicsText">Đồ Họa: Cao</span>
             </button>
             <button id="btnTouchToggle" type="button" class="game-btn">
                 <span>📱</span> <span>Phím Ảo</span>
@@ -1293,6 +1298,9 @@
                 this.enabled = true;
                 this.ready = false;
                 this.synths = {};
+                this.maxPolyphony = 8;
+                this.activeVoices = 0;
+                this.sfxCooldowns = new Map();
             }
 
             unlock() {
@@ -1313,6 +1321,7 @@
                     this.synths.whoosh.volume.value = -14;
 
                     this.synths.parry = new Tone.PolySynth(Tone.Synth, {
+                        maxPolyphony: 8,
                         oscillator: { type: 'triangle' },
                         envelope: { attack: 0.003, decay: 0.22, sustain: 0.02, release: 0.18 }
                     }).toDestination();
@@ -1332,12 +1341,23 @@
             }
 
             play(type) {
+                const nowMs = performance.now();
+                const lastPlay = this.sfxCooldowns.get(type) || 0;
+                if (nowMs - lastPlay < 55) return;
+                this.sfxCooldowns.set(type, nowMs);
+
                 if (window.stickmanGame && window.stickmanGame.mode === 'online' && window.stickmanGame.net.role === 'p1') {
                     window.stickmanGame.emitHostEvent({ type: 'sound', name: type });
                 }
                 if (!this.enabled || typeof Tone === 'undefined') return;
                 if (!this.ready) this.unlock();
                 if (!this.ready) return;
+                if (this.activeVoices >= this.maxPolyphony) return;
+
+                this.activeVoices++;
+                setTimeout(() => {
+                    this.activeVoices = Math.max(0, this.activeVoices - 1);
+                }, 140);
 
                 try {
                     const now = Tone.now();
@@ -1888,6 +1908,24 @@
         // 5. HẠT HIỆU ỨNG, ĐẠN CHIÊU THỨC & TIA NĂNG LƯỢNG
         // ============================================================
         class Particle {
+            static getSprite(color) {
+                if (!Particle._spriteCache) Particle._spriteCache = new Map();
+                let sp = Particle._spriteCache.get(color);
+                if (sp) return sp;
+                const c = document.createElement('canvas');
+                c.width = 28;
+                c.height = 28;
+                const g = c.getContext('2d');
+                const grad = g.createRadialGradient(14, 14, 1, 14, 14, 14);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.32, color);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                g.fillStyle = grad;
+                g.fillRect(0, 0, 28, 28);
+                Particle._spriteCache.set(color, c);
+                return c;
+            }
+
             constructor(x, y, vx, vy, color, size, life, gravity = 460) {
                 this.x = x;
                 this.y = y;
@@ -1910,15 +1948,9 @@
 
             draw(ctx) {
                 const a = Math.max(0, this.life / this.maxLife);
-                ctx.save();
+                const r = Math.max(2, this.size * a * 2.2);
                 ctx.globalAlpha = a;
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, Math.max(0.8, this.size * a), 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+                ctx.drawImage(Particle.getSprite(this.color), this.x - r, this.y - r, r * 2, r * 2);
             }
         }
 
@@ -2016,8 +2048,6 @@
                         ctx.fill();
                     }
                     ctx.globalAlpha = 1;
-                    ctx.shadowBlur = 26;
-                    ctx.shadowColor = this.color;
                     ctx.fillStyle = this.color;
                     ctx.beginPath();
                     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
@@ -2035,8 +2065,6 @@
                 } else if (this.type === 'wave') {
                     ctx.translate(this.x, this.y);
                     ctx.scale(dir, 1);
-                    ctx.shadowBlur = 24;
-                    ctx.shadowColor = this.color;
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 10;
                     ctx.lineCap = 'round';
@@ -2052,8 +2080,6 @@
                 } else if (this.type === 'seismic') {
                     ctx.translate(this.x, this.y);
                     ctx.scale(dir, 1);
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = this.accent;
                     ctx.fillStyle = this.color;
                     ctx.strokeStyle = this.accent;
                     ctx.lineWidth = 3;
@@ -2070,8 +2096,6 @@
                     const ang = Math.atan2(this.vy, this.vx);
                     ctx.translate(this.x, this.y);
                     ctx.rotate(ang);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = this.color;
                     ctx.fillStyle = this.color;
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2;
@@ -2086,8 +2110,6 @@
                 } else if (this.type === 'shuriken') {
                     ctx.translate(this.x, this.y);
                     ctx.rotate(this.spin * dir);
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = this.color;
                     for (let i = 0; i < 4; i++) {
                         ctx.rotate(Math.PI / 2);
                         ctx.fillStyle = i % 2 === 0 ? this.color : this.accent;
@@ -2106,8 +2128,6 @@
                     const isGiant = this.type === 'giantTornado';
                     const rings = isGiant ? 10 : 6;
                     const halfH = this.h / 2;
-                    ctx.shadowBlur = isGiant ? 28 : 18;
-                    ctx.shadowColor = this.color;
                     for (let i = 0; i < rings; i++) {
                         const t = i / (rings - 1);
                         const ry = this.y + halfH - t * this.h;
@@ -2123,8 +2143,6 @@
                 } else if (this.type === 'bloodSlash') {
                     ctx.translate(this.x, this.y);
                     ctx.scale(dir, 1);
-                    ctx.shadowBlur = 26;
-                    ctx.shadowColor = this.color;
                     ctx.fillStyle = this.color;
                     ctx.beginPath();
                     ctx.arc(-8, 0, 40, -1.25, 1.25);
@@ -2139,8 +2157,6 @@
                 } else if (this.type === 'holySpear') {
                     ctx.translate(this.x, this.y);
                     ctx.scale(dir, 1);
-                    ctx.shadowBlur = 26;
-                    ctx.shadowColor = this.color;
                     ctx.strokeStyle = this.accent;
                     ctx.lineWidth = 5;
                     ctx.beginPath();
@@ -2162,8 +2178,6 @@
                     const isGiant = this.type === 'giantBlackHole';
                     const r = isGiant ? 52 : 24;
                     ctx.translate(this.x, this.y);
-                    ctx.shadowBlur = isGiant ? 40 : 24;
-                    ctx.shadowColor = this.color;
                     // Vòng xoáy hút vào tâm
                     for (let i = 0; i < 3; i++) {
                         ctx.save();
@@ -2186,8 +2200,6 @@
                     const ang = Math.atan2(this.vy, this.vx);
                     ctx.translate(this.x, this.y);
                     ctx.rotate(ang);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = this.accent;
                     ctx.fillStyle = '#cbd5e1';
                     roundedRectPath(ctx, -16, -6, 28, 12, 4);
                     ctx.fill();
@@ -2205,8 +2217,6 @@
                 } else if (this.type === 'plasmaLaser') {
                     ctx.translate(this.x, this.y);
                     ctx.scale(dir, 1);
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = this.color;
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 10;
                     ctx.lineCap = 'round';
@@ -2220,8 +2230,6 @@
                 } else if (this.type === 'voidMine') {
                     ctx.translate(this.x, this.y);
                     const pulse = 1 + Math.sin(this.spin * 1.4) * 0.16;
-                    ctx.shadowBlur = 20;
-                    ctx.shadowColor = this.accent;
                     ctx.fillStyle = '#0f172a';
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 3;
@@ -2237,8 +2245,6 @@
                     const ang = Math.atan2(this.vy, this.vx);
                     ctx.translate(this.x, this.y);
                     ctx.rotate(ang);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = '#38bdf8';
                     ctx.fillStyle = '#7dd3fc';
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2;
@@ -2253,8 +2259,6 @@
                 } else if (this.type === 'boomerangScythe') {
                     ctx.translate(this.x, this.y);
                     ctx.rotate(this.spin * 1.4);
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = this.color;
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 7;
                     ctx.beginPath();
@@ -2269,8 +2273,6 @@
                     const ang = Math.atan2(this.vy, this.vx);
                     ctx.translate(this.x, this.y);
                     ctx.rotate(ang);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = this.color;
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 8;
                     ctx.lineCap = 'round';
@@ -2284,8 +2286,6 @@
                     const ang = Math.atan2(this.vy, this.vx);
                     ctx.translate(this.x, this.y);
                     ctx.rotate(ang);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = '#38bdf8';
                     ctx.strokeStyle = '#38bdf8';
                     ctx.lineWidth = 6;
                     ctx.lineCap = 'round';
@@ -2298,8 +2298,6 @@
                     ctx.stroke();
                 } else if (this.type === 'voidOrb') {
                     ctx.translate(this.x, this.y);
-                    ctx.shadowBlur = 24;
-                    ctx.shadowColor = this.accent;
                     ctx.fillStyle = '#030014';
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 4;
@@ -2315,8 +2313,6 @@
                 } else if (this.type === 'iceMirror') {
                     const a = Math.min(1, this.life / 0.5);
                     ctx.globalAlpha = 0.85 * a;
-                    ctx.shadowBlur = 20;
-                    ctx.shadowColor = '#38bdf8';
                     ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
                     ctx.strokeStyle = '#e0f2fe';
                     ctx.lineWidth = 3;
@@ -2332,8 +2328,6 @@
                 } else if (this.type === 'earthWall') {
                     const a = Math.min(1, this.life / 0.5);
                     ctx.globalAlpha = 0.92 * a;
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = this.accent;
                     ctx.fillStyle = '#78350f';
                     ctx.strokeStyle = '#f59e0b';
                     ctx.lineWidth = 3;
@@ -2351,8 +2345,6 @@
                     ctx.globalAlpha = Math.min(1, this.life * 2) * pulse;
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 3;
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = this.color;
                     for (let k = -2; k <= 2; k++) {
                         const lx = this.x + k * 24;
                         ctx.beginPath();
@@ -2384,8 +2376,6 @@
                     ctx.globalAlpha = Math.min(1, this.life * 1.8);
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 4;
-                    ctx.shadowBlur = 16;
-                    ctx.shadowColor = this.color;
                     [-32, 0, 32].forEach((ox, idx) => {
                         ctx.beginPath();
                         ctx.moveTo(this.x + ox - 14, this.y + 42);
@@ -2422,8 +2412,6 @@
                     ctx.globalAlpha = 1 - p;
                     ctx.strokeStyle = '#38bdf8';
                     ctx.lineWidth = 6 * (1 - p) + 2;
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = '#38bdf8';
                     ctx.beginPath();
                     ctx.arc(this.x, this.y, rad, 0, Math.PI * 2);
                     ctx.stroke();
@@ -2484,8 +2472,6 @@
                 const endX = this.dir > 0 ? WORLD_W : 0;
                 ctx.save();
                 ctx.globalAlpha = a;
-                ctx.shadowBlur = 35;
-                ctx.shadowColor = this.color;
                 ctx.strokeStyle = this.color;
                 ctx.lineWidth = 62 * a;
                 ctx.lineCap = 'round';
@@ -2733,6 +2719,7 @@
                         };
                         this.vx = this.facing * (cid === 'lightning' || cid === 'shadow' ? 660 : (cid === 'hammer' ? 460 : 530));
                         if (cid === 'lightning' || cid === 'shadow') {
+                            if (this.afterimages.length >= 6) this.afterimages.shift();
                             this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.8 });
                         }
                     }
@@ -2852,6 +2839,7 @@
 
                 if (cid === 'fire') {
                     // Viêm Bộc Xung: Lướt bùng nổ lửa xuyên qua đối thủ
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.85 });
                     this.invulnTimer = 0.24;
                     this.x = Math.max(70, Math.min(WORLD_W - 70, this.x + dir * 210));
@@ -2864,6 +2852,7 @@
                     }
                 } else if (cid === 'lightning' || cid === 'shadow' || cid === 'blood' || cid === 'void') {
                     // Thuấn di ra sau lưng đối thủ chém bất ngờ!
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.9 });
                     const behindX = Math.max(70, Math.min(WORLD_W - 70, opponent.x + (opponent.x >= this.x ? 82 : -82)));
                     const oldX = this.x;
@@ -2982,6 +2971,7 @@
                 // Chuỗi 4 dư ảnh mượt dọc đường lướt
                 for (let i = 0; i < 4; i++) {
                     const ax = startX + (endX - startX) * (i / 4);
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: ax, y: this.y, facing: dir, alpha: 0.55 + i * 0.1 });
                 }
                 this.x = endX;
@@ -3095,6 +3085,7 @@
                     }
                 } else if (cid === 'shadow') {
                     const tx = opponent ? opponent.x : this.x + dir * 200;
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: dir, alpha: 0.9 });
                     this.x = Math.max(70, Math.min(WORLD_W - 70, tx - dir * 65));
                     this.snapScarf();
@@ -3195,6 +3186,7 @@
                     // Tàn Ảnh Phân Thân: Lướt né tạo 2 phân thân chém trễ + hồi ngay hồi chiêu Dash
                     const startX = this.x;
                     const backX = Math.max(70, Math.min(WORLD_W - 70, startX + dir * 135));
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: startX, y: this.y, facing: dir, alpha: 0.9 });
                     this.x = backX;
                     this.invulnTimer = 0.22;
@@ -3228,6 +3220,7 @@
                     this.invulnTimer = 0.22;
                     const startX = this.x;
                     if (opponent && Math.abs(opponent.x - this.x) < 440) {
+                        if (this.afterimages.length >= 6) this.afterimages.shift();
                         this.afterimages.push({ x: startX, y: this.y, facing: dir, alpha: 0.85 });
                         this.x = Math.max(70, Math.min(WORLD_W - 70, opponent.x + (opponent.x >= this.x ? 78 : -78)));
                         this.facing = opponent.x >= this.x ? 1 : -1;
@@ -3275,6 +3268,7 @@
                     const destX = opponent
                         ? Math.max(75, Math.min(WORLD_W - 75, opponent.x + (originX < opponent.x ? 155 : -155)))
                         : Math.max(75, Math.min(WORLD_W - 75, WORLD_W - originX));
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: originX, y: this.y, facing: dir, alpha: 0.9 });
                     this.invulnTimer = 0.24;
                     this.x = destX;
@@ -3343,6 +3337,7 @@
                     });
                 } else if (cid === 'lightning') {
                     // Lôi Kích Giáng Trần: Lao chéo kèm tia sét đánh stun
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: dir, alpha: 0.85 });
                     this.vx = dir * 640;
                     this.vy = 420;
@@ -3888,6 +3883,7 @@
                     seq.timer = isFinal ? 0.16 : 0.11;
                     const side = seq.count % 2 === 0 ? -1 : 1;
                     const targetX = Math.max(70, Math.min(WORLD_W - 70, opponent.x + side * (isFinal ? 85 : 65)));
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.85 });
                     this.x = targetX;
                     this.y = opponent.y;
@@ -3984,6 +3980,7 @@
                         const side = seq.phase % 2 === 1 ? 1 : -1;
                         const nx = Math.max(70, Math.min(WORLD_W - 70, opponent.x + side * 125));
                         const ny = seq.phase === 2 ? Math.max(260, opponent.y - 115) : GROUND_Y;
+                        if (this.afterimages.length >= 6) this.afterimages.shift();
                         this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.85 });
                         this.x = nx;
                         this.y = ny;
@@ -4042,6 +4039,7 @@
                         this.vx *= 0.25;
                         this.vy = 1580;
                         this.titanHammerScale = 2.9;
+                        if (this.afterimages.length >= 6) this.afterimages.shift();
                         this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.72 });
                         if (this.y >= GROUND_Y - 12) {
                             this.y = GROUND_Y;
@@ -4138,6 +4136,7 @@
                     const side = seq.count % 2 === 0 ? -1 : 1;
                     const targetX = Math.max(70, Math.min(WORLD_W - 70, opponent.x + side * (isFinal ? 86 : 66)));
 
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.85 });
                     this.x = targetX;
                     this.y = opponent.y;
@@ -4174,6 +4173,7 @@
                     seq.timer = isFinal ? 0.16 : 0.11;
                     const side = seq.count % 2 === 0 ? -1 : 1;
                     const targetX = Math.max(70, Math.min(WORLD_W - 70, opponent.x + side * (isFinal ? 85 : 65)));
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.85 });
                     this.x = targetX;
                     this.y = opponent.y;
@@ -4632,6 +4632,7 @@
                     if (this.stateTimer <= 0) this.state = 'idle';
                 } else if (this.state === 'dash') {
                     this.stateTimer -= dt;
+                    if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.58 });
                     if (this.stateTimer <= 0) {
                         this.state = this.onGround ? 'idle' : 'jump';
@@ -5070,8 +5071,6 @@
                 // Khối băng pha lê ĐÓNG BĂNG CỨNG khi trúng chiêu khống chế băng
                 if (!isGhost && this.freezeTimer > 0 && this.state !== 'ko') {
                     ctx.save();
-                    ctx.shadowBlur = 26;
-                    ctx.shadowColor = '#38bdf8';
                     ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
                     ctx.strokeStyle = '#e0f2fe';
                     ctx.lineWidth = 3.5;
@@ -5111,8 +5110,6 @@
                         const sx = x + Math.cos(ang) * 26;
                         const py = sy + Math.sin(ang) * 8;
                         ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#38bdf8';
-                        ctx.shadowBlur = 12;
-                        ctx.shadowColor = '#fde047';
                         ctx.beginPath();
                         ctx.arc(sx, py, 4.2, 0, Math.PI * 2);
                         ctx.fill();
@@ -5127,8 +5124,6 @@
                     ctx.lineWidth = 4.5;
                     ctx.lineCap = 'round';
                     ctx.lineJoin = 'round';
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = this.accent;
                     ctx.beginPath();
                     ctx.moveTo(this.scarf[0].x, this.scarf[0].y);
                     for (let i = 1; i < this.scarf.length; i++) {
@@ -5144,8 +5139,6 @@
                 ctx.lineJoin = 'round';
                 ctx.strokeStyle = strokeColor;
                 ctx.lineWidth = 6.5;
-                ctx.shadowBlur = isGhost ? 4 : 16;
-                ctx.shadowColor = this.color;
 
                 // Chân
                 ctx.beginPath();
@@ -5177,8 +5170,6 @@
                 if (!isGhost && this.state !== 'ko') {
                     const highCombo = this.comboCount >= 4;
                     ctx.fillStyle = highCombo ? '#ffffff' : this.accent;
-                    ctx.shadowBlur = highCombo ? 22 : 10;
-                    ctx.shadowColor = highCombo ? this.color : this.accent;
                     ctx.beginPath();
                     ctx.ellipse(headX + f * 5.5, headY - 1, highCombo ? 4.8 : 3.6, highCombo ? 2.6 : 2, f * -0.18, 0, Math.PI * 2);
                     ctx.fill();
@@ -5204,8 +5195,6 @@
                     ctx.strokeStyle = '#93c5fd';
                     ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
                     ctx.lineWidth = 3.5;
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = '#60a5fa';
                     ctx.beginPath();
                     ctx.arc(x + f * 18, y - 58, 44, f === 1 ? -1.15 : Math.PI - 1.15, f === 1 ? 1.15 : Math.PI + 1.15);
                     ctx.stroke();
@@ -5218,8 +5207,6 @@
                     ctx.strokeStyle = '#fde047';
                     ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
                     ctx.lineWidth = 3.5;
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = '#f59e0b';
                     ctx.beginPath();
                     ctx.ellipse(x, y - 56, 38, 60, 0, 0, Math.PI * 2);
                     ctx.fill();
@@ -5271,8 +5258,6 @@
                         ctx.strokeStyle = '#fb923c';
                         ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
                         ctx.lineWidth = 3;
-                        ctx.shadowBlur = 16;
-                        ctx.shadowColor = '#f97316';
                         ctx.beginPath();
                         ctx.ellipse(x, y - 56, 42 + Math.sin(t * 14) * 3, 62, 0, 0, Math.PI * 2);
                         ctx.fill();
@@ -5283,8 +5268,6 @@
                         ctx.save();
                         ctx.strokeStyle = '#f59e0b';
                         ctx.lineWidth = 4;
-                        ctx.shadowBlur = 18;
-                        ctx.shadowColor = '#fde047';
                         ctx.beginPath();
                         ctx.arc(x, y - 56, 46, 0, Math.PI * 2);
                         ctx.stroke();
@@ -5294,8 +5277,6 @@
                         ctx.save();
                         ctx.strokeStyle = '#f43f5e';
                         ctx.lineWidth = 2.8;
-                        ctx.shadowBlur = 16;
-                        ctx.shadowColor = '#e11d48';
                         ctx.beginPath();
                         ctx.ellipse(x, y - 56, 40, 62 + Math.cos(t * 16) * 4, 0, 0, Math.PI * 2);
                         ctx.stroke();
@@ -5306,8 +5287,6 @@
                         ctx.strokeStyle = '#fef08a';
                         ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
                         ctx.lineWidth = 3;
-                        ctx.shadowBlur = 20;
-                        ctx.shadowColor = '#fde047';
                         ctx.beginPath();
                         ctx.arc(x, y - 58, 48, 0, Math.PI * 2);
                         ctx.fill();
@@ -5321,8 +5300,6 @@
                         ctx.fillStyle = '#0f172a';
                         ctx.strokeStyle = '#38bdf8';
                         ctx.lineWidth = 2.5;
-                        ctx.shadowBlur = 14;
-                        ctx.shadowColor = '#38bdf8';
                         ctx.beginPath();
                         ctx.arc(dx, dy, 10, 0, Math.PI * 2);
                         ctx.fill();
@@ -5342,8 +5319,6 @@
             drawWeapon(ctx, fHand, bHand, angle, f) {
                 const wType = this.char.id;
                 ctx.save();
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = this.accent;
 
                 if (wType === 'fire') {
                     // Găng Hỏa rực lửa ở cả 2 tay
@@ -5397,8 +5372,6 @@
                     ctx.strokeStyle = this.accent;
                     ctx.lineWidth = 3;
                     if (sc > 1.3) {
-                        ctx.shadowBlur = 28;
-                        ctx.shadowColor = '#fde047';
                     }
                     roundedRectPath(ctx, 22, -19, 28, 38, 6);
                     ctx.fill();
@@ -5579,8 +5552,6 @@
                 const a1 = 1.05;
 
                 // Lớp 1: Viền phát sáng ngoài (Outer glow)
-                ctx.shadowBlur = isHeavy ? 32 : 20;
-                ctx.shadowColor = this.color;
                 ctx.fillStyle = this.accent;
                 ctx.globalAlpha = 0.42;
                 ctx.beginPath();
@@ -5687,7 +5658,21 @@
                 this.cameraFocusY = WORLD_H / 2;
                 this.bloodMoonTimer = 0;
                 this.bgTime = 0;
-                this.MAX_PARTICLES = 160;
+                this.graphicsQuality = 'high';
+                try {
+                    const savedQ = localStorage.getItem('stickman_gfx_quality');
+                    if (savedQ === 'smooth' || savedQ === 'high') this.graphicsQuality = savedQ;
+                } catch (e) {}
+                this.MAX_PARTICLES = this.graphicsQuality === 'smooth' ? 50 : 100;
+                this.bgCacheCanvas = document.createElement('canvas');
+                this.bgCacheCanvas.width = WORLD_W;
+                this.bgCacheCanvas.height = WORLD_H;
+                this.bgCacheCtx = this.bgCacheCanvas.getContext('2d');
+                this.bgCacheDirty = true;
+                this.fpsFrames = 0;
+                this.fpsLastTs = performance.now();
+                this.lastHudSyncTs = 0;
+                this.hudCache = {};
 
                 this.projectiles = [];
                 this.beams = [];
@@ -5786,6 +5771,7 @@
             cacheDOM() {
                 this.dom = {
                     modeBadge: document.getElementById('modeBadge'),
+                    fpsBadge: document.getElementById('fpsBadge'),
                     p1NameLabel: document.getElementById('p1NameLabel'),
                     p2NameLabel: document.getElementById('p2NameLabel'),
                     p2Tag: document.getElementById('p2Tag'),
@@ -5840,6 +5826,9 @@
                     btnSound: document.getElementById('btnSound'),
                     soundIcon: document.getElementById('soundIcon'),
                     soundText: document.getElementById('soundText'),
+                    btnGraphics: document.getElementById('btnGraphics'),
+                    graphicsIcon: document.getElementById('graphicsIcon'),
+                    graphicsText: document.getElementById('graphicsText'),
                     btnTouchToggle: document.getElementById('btnTouchToggle'),
                     touchControls: document.getElementById('touchControls'),
                     btnHelp: document.getElementById('btnHelp'),
@@ -6047,6 +6036,13 @@
                     this.dom.soundIcon.textContent = this.sound.enabled ? '🔊' : '🔇';
                     this.dom.soundText.textContent = this.sound.enabled ? 'Âm Thanh: Bật' : 'Âm Thanh: Tắt';
                 });
+
+                if (this.dom.btnGraphics) {
+                    this.setGraphicsQuality(this.graphicsQuality, false);
+                    this.dom.btnGraphics.addEventListener('click', () => {
+                        this.setGraphicsQuality(this.graphicsQuality === 'high' ? 'smooth' : 'high', true);
+                    });
+                }
 
                 this.dom.btnTouchToggle.addEventListener('click', () => {
                     this.setMobileTouchMode(!this.mobileTouchEnabled);
@@ -6403,15 +6399,34 @@
                 }
             }
 
+            setGraphicsQuality(q, save = true) {
+                this.graphicsQuality = q === 'smooth' ? 'smooth' : 'high';
+                this.MAX_PARTICLES = this.graphicsQuality === 'smooth' ? 50 : 100;
+                if (this.particles.length > this.MAX_PARTICLES) {
+                    this.particles.splice(0, this.particles.length - this.MAX_PARTICLES);
+                }
+                if (save) {
+                    try { localStorage.setItem('stickman_gfx_quality', this.graphicsQuality); } catch (e) {}
+                }
+                if (this.dom && this.dom.graphicsIcon && this.dom.graphicsText) {
+                    this.dom.graphicsIcon.textContent = this.graphicsQuality === 'smooth' ? '🚀' : '✨';
+                    this.dom.graphicsText.textContent = this.graphicsQuality === 'smooth' ? 'Đồ Họa: Mượt' : 'Đồ Họa: Cao';
+                }
+                this.bgCacheDirty = true;
+                this.resizeCanvas();
+            }
+
             resizeCanvas() {
                 const rect = this.shell.getBoundingClientRect();
-                const maxDpr = (this.mobileTouchEnabled || this.detectMobileTouch()) ? 1.5 : 2;
+                const isMobile = (this.mobileTouchEnabled || this.detectMobileTouch());
+                const maxDpr = this.graphicsQuality === 'smooth' ? 1.0 : (isMobile ? 1.25 : 1.5);
                 const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
                 const w = Math.max(320, Math.round(rect.width * dpr));
                 const h = Math.max(180, Math.round(rect.height * dpr));
                 if (this.canvas.width !== w || this.canvas.height !== h) {
                     this.canvas.width = w;
                     this.canvas.height = h;
+                    this.bgCacheDirty = true;
                 }
             }
 
@@ -7034,17 +7049,17 @@
                     bloodMoonTimer: this.bloodMoonTimer,
                     p1: this.serializeFighter(this.p1),
                     p2: this.serializeFighter(this.p2),
-                    projectiles: this.projectiles.map(p => ({
-                        x: p.x, y: p.y, vx: p.vx, vy: p.vy, color: p.color, accent: p.accent,
-                        coreColor: p.coreColor, radius: p.radius, w: p.w, h: p.h, type: p.type,
-                        angle: p.angle, life: p.life, maxLife: p.maxLife, spin: p.spin
+                    projectiles: this.projectiles.slice(-24).map(p => ({
+                        x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.vx), vy: Math.round(p.vy), color: p.color, accent: p.accent,
+                        coreColor: p.coreColor, radius: Math.round(p.radius), w: Math.round(p.w), h: Math.round(p.h), type: p.type,
+                        angle: p.angle, life: Math.round(p.life * 100) / 100, maxLife: p.maxLife, spin: Math.round(p.spin * 10) / 10
                     })),
                     beams: this.beams.map(b => ({
-                        x: b.x, y: b.y, dir: b.dir, color: b.color, accent: b.accent,
-                        thickness: b.thickness, life: b.life, maxLife: b.maxLife
+                        x: Math.round(b.x), y: Math.round(b.y), dir: b.dir, color: b.color, accent: b.accent,
+                        thickness: b.thickness, life: Math.round(b.life * 100) / 100, maxLife: b.maxLife
                     })),
                     fallingStrikes: this.fallingStrikes.map(fs => ({
-                        x: fs.x, y: fs.y, vx: fs.vx, vy: fs.vy, radius: fs.radius,
+                        x: Math.round(fs.x), y: Math.round(fs.y), vx: Math.round(fs.vx), vy: Math.round(fs.vy), radius: fs.radius,
                         color: fs.color, accent: fs.accent, style: fs.style, trail: fs.trail
                     })),
                     domes: this.domes,
@@ -7482,8 +7497,9 @@
             // 8. CÁC HÀM TẠO HIỆU ỨNG HÌNH ẢNH (VFX)
             // ============================================================
             spawnBurst(x, y, color, count = 12, speed = 280) {
+                const effCount = this.graphicsQuality === 'smooth' ? Math.max(2, Math.ceil(count * 0.5)) : count;
                 const avail = Math.max(0, this.MAX_PARTICLES - this.particles.length);
-                const actualCount = Math.min(count, Math.max(4, avail));
+                const actualCount = Math.min(effCount, Math.max(3, avail));
                 if (this.particles.length + actualCount > this.MAX_PARTICLES) {
                     this.particles.splice(0, this.particles.length + actualCount - this.MAX_PARTICLES);
                 }
@@ -7505,7 +7521,8 @@
             }
 
             spawnDirectionalBurst(x, y, dir, color, count = 12, speed = 340) {
-                const actualCount = Math.min(count, 20);
+                const effCount = this.graphicsQuality === 'smooth' ? Math.max(2, Math.ceil(count * 0.5)) : count;
+                const actualCount = Math.min(effCount, 16);
                 if (this.particles.length + actualCount > this.MAX_PARTICLES) {
                     this.particles.splice(0, this.particles.length + actualCount - this.MAX_PARTICLES);
                 }
@@ -7618,10 +7635,12 @@
             }
 
             spawnShockwave(x, y, color, maxR = 110) {
+                if (this.shockwaves.length >= 12) this.shockwaves.shift();
                 this.shockwaves.push({ x, y, r: 10, maxR, color, life: 0.28, maxLife: 0.28 });
             }
 
             spawnFloatingText(x, y, text, color = '#ffffff', scale = 1) {
+                if (this.floatingTexts.length >= 14) this.floatingTexts.shift();
                 this.floatingTexts.push({ x, y, text, color, scale, life: 0.85, maxLife: 0.85 });
                 if (this.mode === 'online' && this.net.role === 'p1') {
                     this.emitHostEvent({ type: 'text', x, y, text, color, scale });
@@ -7687,23 +7706,27 @@
             }
 
             spawnThrust(x, y, dir, length, width, color, accent, style = 'spear') {
+                if (this.thrusts.length >= 12) this.thrusts.shift();
                 this.thrusts.push({ x, y, dir, length, width, color, accent, style, life: 0.22, maxLife: 0.22 });
             }
 
             spawnDome(x, y, maxR, color, accent) {
+                if (this.domes.length >= 12) this.domes.shift();
                 this.domes.push({ x, y, r: 16, maxR, color, accent, life: 0.36, maxLife: 0.36 });
             }
 
             spawnPillar(x, maxH, color, accent, style = 'fire') {
+                if (this.pillars.length >= 12) this.pillars.shift();
                 this.pillars.push({ x, maxH, color, accent, style, life: 0.46, maxLife: 0.46 });
             }
 
             spawnGroundCrack(x, width, color) {
+                if (this.groundCracks.length >= 8) this.groundCracks.shift();
                 this.groundCracks.push({ x, width, color, life: 1.5, maxLife: 1.5 });
             }
 
             spawnGroundRune(x, y, color, accent, shape = 'hex', radius = 78) {
-                if (this.groundRunes.length >= 10) this.groundRunes.shift();
+                if (this.groundRunes.length >= 12) this.groundRunes.shift();
                 this.groundRunes.push({ x, y, color, accent, shape, radius, life: 0.72, maxLife: 0.72, rot: 0 });
             }
 
@@ -7716,11 +7739,12 @@
             }
 
             spawnFloorScar(x, width, color, style = 'scorch') {
-                if (this.floorScars.length >= 14) this.floorScars.shift();
+                if (this.floorScars.length >= 8) this.floorScars.shift();
                 this.floorScars.push({ x, width, color, style, life: 2.3, maxLife: 2.3 });
             }
 
             spawnSlashLine(x, y, angle, length, color, accent) {
+                if (this.slashLines.length >= 12) this.slashLines.shift();
                 this.slashLines.push({ x, y, angle, length, color, accent, life: 0.24, maxLife: 0.24 });
             }
 
@@ -8281,16 +8305,15 @@
                     if (ft.life <= 0) this.floatingTexts.splice(i, 1);
                 }
 
+                while (this.projectiles.length > 24) this.projectiles.shift();
                 this.syncHUD();
                 if (this.mode === 'online' && this.net.role === 'p1') {
                     const now = performance.now();
-                    if (now - this.net.lastSnapshotTs >= 25) {
+                    if (now - this.net.lastSnapshotTs >= 33) {
                         this.net.lastSnapshotTs = now;
                         this.sendHostSnapshot();
                     }
                 }
-
-                this.syncHUD();
             }
 
             checkMeleeHit(attacker, defender) {
@@ -8320,60 +8343,109 @@
                 }
             }
 
-            // Đồng bộ thanh máu, năng lượng, combo & số hiệp thắng lên HUD
-            syncHUD() {
-                const p1Pct = Math.max(0, Math.min(100, (this.p1.hp / this.p1.maxHp) * 100));
-                const p2Pct = Math.max(0, Math.min(100, (this.p2.hp / this.p2.maxHp) * 100));
+            // Đồng bộ thanh máu, năng lượng, combo & số hiệp thắng lên HUD (throttle ~18Hz + dirty-check)
+            syncHUD(force = false) {
+                const now = performance.now();
+                if (!force && now - this.lastHudSyncTs < 55) return;
+                this.lastHudSyncTs = now;
 
-                this.dom.p1NameLabel.textContent = `${this.p1.char.emoji} ${this.p1.name}`;
-                this.dom.p2NameLabel.textContent = `${this.p2.name} ${this.p2.char.emoji}`;
+                const c = this.hudCache;
+                const p1Hp = Math.ceil(this.p1.hp);
+                const p2Hp = Math.ceil(this.p2.hp);
+                const p1Pct = Math.max(0, Math.min(100, (this.p1.hp / this.p1.maxHp) * 100)).toFixed(1);
+                const p2Pct = Math.max(0, Math.min(100, (this.p2.hp / this.p2.maxHp) * 100)).toFixed(1);
+                const p1En = Math.floor(this.p1.energy);
+                const p2En = Math.floor(this.p2.energy);
 
-                this.dom.p1HpFill.style.background = this.p1.char.hpGradP1;
-                this.dom.p2HpFill.style.background = this.p2.char.hpGradP2;
-                this.dom.p1HpFill.style.width = `${p1Pct}%`;
-                this.dom.p1HpTrail.style.width = `${p1Pct}%`;
-                this.dom.p1HpText.textContent = `${Math.ceil(this.p1.hp)} / ${this.p1.maxHp}`;
+                const p1Label = `${this.p1.char.emoji} ${this.p1.name}`;
+                const p2Label = `${this.p2.name} ${this.p2.char.emoji}`;
+                if (c.p1Label !== p1Label) {
+                    c.p1Label = p1Label;
+                    this.dom.p1NameLabel.textContent = p1Label;
+                    this.dom.p1HpFill.style.background = this.p1.char.hpGradP1;
+                    this.bgCacheDirty = true;
+                }
+                if (c.p2Label !== p2Label) {
+                    c.p2Label = p2Label;
+                    this.dom.p2NameLabel.textContent = p2Label;
+                    this.dom.p2HpFill.style.background = this.p2.char.hpGradP2;
+                    this.bgCacheDirty = true;
+                }
 
-                this.dom.p2HpFill.style.width = `${p2Pct}%`;
-                this.dom.p2HpTrail.style.width = `${p2Pct}%`;
-                this.dom.p2HpText.textContent = `${Math.ceil(this.p2.hp)} / ${this.p2.maxHp}`;
+                if (c.p1HpKey !== `${p1Hp}/${this.p1.maxHp}`) {
+                    c.p1HpKey = `${p1Hp}/${this.p1.maxHp}`;
+                    this.dom.p1HpFill.style.width = `${p1Pct}%`;
+                    this.dom.p1HpTrail.style.width = `${p1Pct}%`;
+                    this.dom.p1HpText.textContent = `${p1Hp} / ${this.p1.maxHp}`;
+                }
+                if (c.p2HpKey !== `${p2Hp}/${this.p2.maxHp}`) {
+                    c.p2HpKey = `${p2Hp}/${this.p2.maxHp}`;
+                    this.dom.p2HpFill.style.width = `${p2Pct}%`;
+                    this.dom.p2HpTrail.style.width = `${p2Pct}%`;
+                    this.dom.p2HpText.textContent = `${p2Hp} / ${this.p2.maxHp}`;
+                }
 
-                this.dom.p1EnergyFill.style.width = `${this.p1.energy}%`;
-                this.dom.p2EnergyFill.style.width = `${this.p2.energy}%`;
+                if (c.p1En !== p1En) {
+                    c.p1En = p1En;
+                    this.dom.p1EnergyFill.style.width = `${p1En}%`;
+                    const p1Ready = p1En >= 100;
+                    this.dom.p1EnergyFill.classList.toggle('super-ready', p1Ready);
+                    const ultHintP1 = this.mode === '2p' ? 'C' : 'O';
+                    this.dom.p1SuperLabel.textContent = p1Ready ? `⚡ TẤT SÁT [${ultHintP1}]` : `${p1En}%`;
+                }
+                if (c.p2En !== p2En) {
+                    c.p2En = p2En;
+                    this.dom.p2EnergyFill.style.width = `${p2En}%`;
+                    const p2Ready = p2En >= 100;
+                    this.dom.p2EnergyFill.classList.toggle('super-ready', p2Ready);
+                    const ultHintP2 = this.mode === '2p' ? 'L' : 'O';
+                    this.dom.p2SuperLabel.textContent = p2Ready ? `⚡ TẤT SÁT [${ultHintP2}]` : `${p2En}%`;
+                }
 
-                const p1Ready = this.p1.energy >= 100;
-                const p2Ready = this.p2.energy >= 100;
-                this.dom.p1EnergyFill.classList.toggle('super-ready', p1Ready);
-                this.dom.p2EnergyFill.classList.toggle('super-ready', p2Ready);
-                const ultHintP1 = this.mode === '2p' ? 'C' : 'O';
-                const ultHintP2 = this.mode === '2p' ? 'L' : 'O';
-                this.dom.p1SuperLabel.textContent = p1Ready ? `⚡ TẤT SÁT [${ultHintP1}]` : `${Math.floor(this.p1.energy)}%`;
-                this.dom.p2SuperLabel.textContent = p2Ready ? `⚡ TẤT SÁT [${ultHintP2}]` : `${Math.floor(this.p2.energy)}%`;
+                if (c.p1Combo !== this.p1.comboCount) {
+                    c.p1Combo = this.p1.comboCount;
+                    this.dom.p1ComboBadge.classList.toggle('hidden', this.p1.comboCount < 2);
+                    this.dom.p1ComboNum.textContent = this.p1.comboCount;
+                }
+                if (c.p2Combo !== this.p2.comboCount) {
+                    c.p2Combo = this.p2.comboCount;
+                    this.dom.p2ComboBadge.classList.toggle('hidden', this.p2.comboCount < 2);
+                    this.dom.p2ComboNum.textContent = this.p2.comboCount;
+                }
 
-                this.dom.p1ComboBadge.classList.toggle('hidden', this.p1.comboCount < 2);
-                this.dom.p1ComboNum.textContent = this.p1.comboCount;
-                this.dom.p2ComboBadge.classList.toggle('hidden', this.p2.comboCount < 2);
-                this.dom.p2ComboNum.textContent = this.p2.comboCount;
+                if (c.winsKey !== `${this.p1.wins}-${this.p2.wins}`) {
+                    c.winsKey = `${this.p1.wins}-${this.p2.wins}`;
+                    const setOrb = (el, active) => {
+                        el.style.background = active ? 'radial-gradient(circle, #fef08a, #f59e0b)' : 'rgba(15, 23, 42, 0.8)';
+                        el.style.boxShadow = active ? '0 0 10px #facc15' : 'none';
+                    };
+                    setOrb(this.dom.p1Orb1, this.p1.wins >= 1);
+                    setOrb(this.dom.p1Orb2, this.p1.wins >= 2);
+                    setOrb(this.dom.p2Orb1, this.p2.wins >= 1);
+                    setOrb(this.dom.p2Orb2, this.p2.wins >= 2);
+                }
 
-                const setOrb = (el, active) => {
-                    el.style.background = active ? 'radial-gradient(circle, #fef08a, #f59e0b)' : 'rgba(15, 23, 42, 0.8)';
-                    el.style.boxShadow = active ? '0 0 10px #facc15' : 'none';
-                };
-                setOrb(this.dom.p1Orb1, this.p1.wins >= 1);
-                setOrb(this.dom.p1Orb2, this.p1.wins >= 2);
-                setOrb(this.dom.p2Orb1, this.p2.wins >= 1);
-                setOrb(this.dom.p2Orb2, this.p2.wins >= 2);
-
-                this.dom.roundLabel.textContent = (this.training && this.training.active)
+                const roundTxt = (this.training && this.training.active)
                     ? (this.training.isOnline ? 'LUYỆN ONLINE' : 'LUYỆN TẬP')
                     : `HIỆP ${this.round}`;
-                this.dom.timerDisplay.textContent = (this.training && this.training.active)
+                const timerTxt = (this.training && this.training.active)
                     ? '∞'
                     : String(Math.ceil(this.roundTimer)).padStart(2, '0');
+                if (c.roundTxt !== roundTxt) {
+                    c.roundTxt = roundTxt;
+                    this.dom.roundLabel.textContent = roundTxt;
+                }
+                if (c.timerTxt !== timerTxt) {
+                    c.timerTxt = timerTxt;
+                    this.dom.timerDisplay.textContent = timerTxt;
+                }
+
                 const myF = (this.mode === 'online' && this.net.role === 'p2') ? this.p2 : this.p1;
                 const oppF = myF === this.p1 ? this.p2 : this.p1;
-                if (this.dom.mobBtnUlt) {
-                    this.dom.mobBtnUlt.classList.toggle('ult-touch-ready', myF.energy >= 100 && myF.getCd('ult') <= 0);
+                const mobReady = myF.energy >= 100 && myF.getCd('ult') <= 0;
+                if (this.dom.mobBtnUlt && c.mobReady !== mobReady) {
+                    c.mobReady = mobReady;
+                    this.dom.mobBtnUlt.classList.toggle('ult-touch-ready', mobReady);
                 }
                 this.syncCooldownUI(myF);
                 if (this.training && this.training.active) {
@@ -8381,10 +8453,9 @@
                 }
             }
 
-            // ============================================================
-            // 11. VẼ ĐẤU TRƯỜNG NEON VÕ ĐƯỜNG & TOÀN BỘ HIỆU ỨNG
-            // ============================================================
-            drawArenaBackground(ctx) {
+            rebuildBgCache() {
+                this.bgCacheDirty = false;
+                const ctx = this.bgCacheCtx;
                 const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
                 sky.addColorStop(0, '#050816');
                 sky.addColorStop(0.55, '#0e1730');
@@ -8425,26 +8496,15 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Hai cột đèn võ đường phát sáng hai bên
+                // Hai cột đèn võ đường phát sáng hai bên (tối ưu không dùng shadowBlur)
                 [175, WORLD_W - 175].forEach((px, idx) => {
                     ctx.fillStyle = '#111827';
                     ctx.fillRect(px - 11, 290, 22, GROUND_Y - 290);
-                    ctx.fillStyle = idx === 0 ? '#ff3b5c' : '#00e5ff';
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = ctx.fillStyle;
+                    const c = idx === 0 ? '#ff3b5c' : '#00e5ff';
+                    ctx.fillStyle = idx === 0 ? 'rgba(255,59,92,0.22)' : 'rgba(0,229,255,0.22)';
+                    ctx.fillRect(px - 24, 282, 48, 28);
+                    ctx.fillStyle = c;
                     ctx.fillRect(px - 15, 290, 30, 12);
-                    ctx.shadowBlur = 0;
-                });
-
-                // Hạt bụi sáng bay lên
-                this.ambientEmbers.forEach(em => {
-                    ctx.save();
-                    ctx.globalAlpha = em.alpha;
-                    ctx.fillStyle = em.color;
-                    ctx.beginPath();
-                    ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
                 });
 
                 // Sàn đấu phản chiếu ánh sáng Neon
@@ -8465,20 +8525,40 @@
                     ctx.stroke();
                 }
 
-                // Viền sáng mặt sàn đấu
+                // Viền sáng mặt sàn đấu (2 lớp nét thay shadowBlur)
                 const rimGrad = ctx.createLinearGradient(0, 0, WORLD_W, 0);
                 rimGrad.addColorStop(0, this.p1.color);
                 rimGrad.addColorStop(0.5, '#fde047');
                 rimGrad.addColorStop(1, this.p2.color);
-                ctx.strokeStyle = rimGrad;
-                ctx.lineWidth = 3.5;
-                ctx.shadowBlur = 14;
-                ctx.shadowColor = '#38bdf8';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.lineWidth = 10;
                 ctx.beginPath();
                 ctx.moveTo(0, GROUND_Y);
                 ctx.lineTo(WORLD_W, GROUND_Y);
                 ctx.stroke();
-                ctx.shadowBlur = 0;
+                ctx.strokeStyle = rimGrad;
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+            }
+
+            // ============================================================
+            // 11. VẼ ĐẤU TRƯỜNG NEON VÕ ĐƯỜNG & TOÀN BỘ HIỆU ỨNG
+            // ============================================================
+            drawArenaBackground(ctx) {
+                if (this.bgCacheDirty) this.rebuildBgCache();
+                ctx.drawImage(this.bgCacheCanvas, 0, 0);
+
+                // Hạt bụi sáng bay lên (chỉ bật ở chế độ Đồ Họa: Cao)
+                if (this.graphicsQuality !== 'smooth') {
+                    ctx.save();
+                    for (let i = 0; i < this.ambientEmbers.length; i++) {
+                        const em = this.ambientEmbers[i];
+                        ctx.globalAlpha = em.alpha;
+                        ctx.fillStyle = em.color;
+                        ctx.fillRect(em.x - em.r, em.y - em.r, em.r * 2, em.r * 2);
+                    }
+                    ctx.restore();
+                }
             }
 
             render() {
@@ -8523,8 +8603,6 @@
                     ctx.arc(mx, my, 290, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.fillStyle = '#e11d48';
-                    ctx.shadowBlur = 45;
-                    ctx.shadowColor = '#f43f5e';
                     ctx.beginPath();
                     ctx.arc(mx, my, 128, 0, Math.PI * 2);
                     ctx.fill();
@@ -8576,8 +8654,6 @@
                     ctx.translate(gr.x, gr.y + 4);
                     ctx.scale(1, 0.28);
                     ctx.rotate(gr.rot);
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = gr.color;
                     ctx.strokeStyle = gr.color;
                     ctx.lineWidth = 4;
                     const r = gr.radius * expand;
@@ -8614,8 +8690,6 @@
                     const a = Math.max(0, cr.life / cr.maxLife);
                     ctx.globalAlpha = a * 0.9;
                     ctx.strokeStyle = cr.color;
-                    ctx.shadowBlur = 16;
-                    ctx.shadowColor = cr.color;
                     ctx.lineWidth = 3.5;
                     ctx.beginPath();
                     ctx.moveTo(cr.x - cr.width / 2, GROUND_Y + 3);
@@ -8632,8 +8706,6 @@
                     const a = Math.max(0, pl.life / pl.maxLife);
                     const h = pl.maxH * (1 - Math.pow(1 - a, 3));
                     ctx.globalAlpha = a;
-                    ctx.shadowBlur = 24;
-                    ctx.shadowColor = pl.color;
                     const grad = ctx.createLinearGradient(pl.x, GROUND_Y, pl.x, GROUND_Y - h);
                     grad.addColorStop(0, pl.accent);
                     grad.addColorStop(0.55, pl.color);
@@ -8662,8 +8734,6 @@
                     ctx.save();
                     ctx.globalAlpha = Math.sin(a * Math.PI) * 0.95;
                     ctx.translate(tx, ty);
-                    ctx.shadowBlur = 24;
-                    ctx.shadowColor = ct.accent;
                     ctx.strokeStyle = ct.accent;
                     ctx.lineWidth = 3;
                     ctx.beginPath();
@@ -8698,8 +8768,6 @@
                     const a = Math.max(0, dm.life / dm.maxLife);
                     ctx.globalAlpha = a * 0.48;
                     ctx.fillStyle = dm.color;
-                    ctx.shadowBlur = 28;
-                    ctx.shadowColor = dm.color;
                     ctx.beginPath();
                     ctx.arc(dm.x, dm.y, dm.r, Math.PI, 0);
                     ctx.closePath();
@@ -8721,8 +8789,6 @@
                     ctx.globalAlpha = a;
                     ctx.translate(th.x, th.y);
                     ctx.scale(th.dir, 1);
-                    ctx.shadowBlur = 22;
-                    ctx.shadowColor = th.color;
 
                     if (th.style === 'spear' || th.style === 'bolt') {
                         ctx.fillStyle = th.color;
@@ -8777,8 +8843,6 @@
                             ctx.fill();
                         }
                         ctx.globalAlpha = 1;
-                        ctx.shadowBlur = 32;
-                        ctx.shadowColor = fs.color;
                         ctx.fillStyle = '#451a03';
                         ctx.strokeStyle = fs.accent;
                         ctx.lineWidth = 5;
@@ -8794,8 +8858,6 @@
                     } else {
                         ctx.translate(fs.x, fs.y);
                         ctx.rotate(ang);
-                        ctx.shadowBlur = 28;
-                        ctx.shadowColor = fs.color;
                         ctx.fillStyle = fs.color;
                         ctx.strokeStyle = '#ffffff';
                         ctx.lineWidth = 3;
@@ -8817,8 +8879,6 @@
                     ctx.globalAlpha = a;
                     ctx.lineCap = 'round';
                     ctx.lineJoin = 'round';
-                    ctx.shadowBlur = bolt.mega ? 42 : 32;
-                    ctx.shadowColor = bolt.color;
                     ctx.strokeStyle = bolt.color;
                     ctx.lineWidth = (bolt.mega ? 34 : 18) * a;
                     ctx.beginPath();
@@ -8841,8 +8901,6 @@
                     const halfL = sl.length / 2;
                     const thick = 11 * a + 2;
 
-                    ctx.shadowBlur = 26;
-                    ctx.shadowColor = sl.color;
                     ctx.fillStyle = sl.color;
                     ctx.beginPath();
                     ctx.moveTo(-halfL, 0);
@@ -8877,8 +8935,6 @@
                     ctx.rotate(p * 4);
                     ctx.strokeStyle = de.accent;
                     ctx.lineWidth = 3;
-                    ctx.shadowBlur = 20;
-                    ctx.shadowColor = de.color;
                     ctx.beginPath();
                     ctx.arc(0, 0, Math.max(8, de.r * (1 - p * 0.4)), 0, Math.PI * 2);
                     ctx.stroke();
@@ -8898,8 +8954,6 @@
                     ctx.globalAlpha = a * 0.85;
                     ctx.strokeStyle = sw.color;
                     ctx.lineWidth = 4.5 * a + 1;
-                    ctx.shadowBlur = 16;
-                    ctx.shadowColor = sw.color;
                     ctx.beginPath();
                     ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
                     ctx.stroke();
@@ -8927,8 +8981,6 @@
                     ctx.globalAlpha = a;
                     ctx.translate(hs.x, hs.y);
                     ctx.rotate(hs.angle);
-                    ctx.shadowBlur = 24;
-                    ctx.shadowColor = hs.color;
                     const len = hs.size * (1.2 - a * 0.3);
                     const thick = 7 * a + 1.5;
                     ctx.fillStyle = hs.color;
@@ -8956,8 +9008,6 @@
                     ctx.globalAlpha = a;
                     ctx.translate(es.x, es.y);
                     ctx.rotate(es.rot);
-                    ctx.shadowBlur = 12;
-                    ctx.shadowColor = es.color;
                     ctx.fillStyle = es.color;
                     const s = es.size * (0.45 + a * 0.55);
                     if (es.shape === 'crystal') {
@@ -9058,17 +9108,14 @@
                     ctx.font = '800 34px "Chakra Petch", sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#ffffff';
-                    ctx.shadowBlur = 20;
-                    ctx.shadowColor = ci.accent;
                     ctx.fillText(`${ci.emoji} ${ci.fighterName}: ${ci.name}!`, WORLD_W / 2, bandY + 52);
                     ctx.restore();
                 }
 
-                // Impact Frame nháy tương phản cao / đảo màu nhẹ trong ~2 frame khi trúng đòn cực mạnh
+                // Impact Frame nháy sáng nhẹ bằng fillRect (không dùng ctx.filter / difference để giữ 60FPS)
                 if (this.impactFrameTimer > 0) {
                     ctx.save();
-                    ctx.globalCompositeOperation = 'difference';
-                    ctx.fillStyle = this.impactFrameTimer > 0.018 ? '#ffffff' : 'rgba(255, 255, 255, 0.45)';
+                    ctx.fillStyle = this.impactFrameTimer > 0.018 ? 'rgba(255, 255, 255, 0.28)' : 'rgba(2, 6, 23, 0.24)';
                     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
                     ctx.restore();
                 }
@@ -9080,6 +9127,16 @@
                 try {
                     const dt = Math.min(0.033, Math.max(0.001, (now - this.lastTs) / 1000));
                     this.lastTs = now;
+                    this.fpsFrames++;
+                    if (now - this.fpsLastTs >= 500) {
+                        const fps = Math.min(120, Math.round((this.fpsFrames * 1000) / (now - this.fpsLastTs)));
+                        this.fpsFrames = 0;
+                        this.fpsLastTs = now;
+                        if (this.dom && this.dom.fpsBadge && this.hudCache.lastFps !== fps) {
+                            this.hudCache.lastFps = fps;
+                            this.dom.fpsBadge.textContent = `📊 ${fps} FPS`;
+                        }
+                    }
                     this.update(dt);
                     this.render();
                 } catch (err) {
