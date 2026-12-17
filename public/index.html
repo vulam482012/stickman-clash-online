@@ -14,6 +14,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Socket.IO client cho chế độ Đấu Online 1v1 -->
     <script src="/socket.io/socket.io.js"></script>
+    <!-- Module Hồ sơ, Skin/Shop & Tổng kết trận đấu -->
+    <script src="/progression.js"></script>
     <style>
         :root {
             --bg-dark: #070b17;
@@ -490,6 +492,33 @@
         .skill-slot.on-cd .skill-cd-sec {
             display: flex;
         }
+
+        /* Gọn gàng trên Mobile Landscape (844x390) & khi ở Main Menu */
+        body.in-main-menu #battleHud,
+        body.in-main-menu #bottomControlsSection,
+        body.in-main-menu #trainingPanel {
+            display: none !important;
+        }
+
+        @media (max-height: 500px) {
+            body {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                gap: 4px !important;
+            }
+            body.in-main-menu header {
+                display: none !important;
+            }
+            #modalOverlay {
+                padding: 4px !important;
+            }
+            .modal-card-scroll {
+                max-height: calc(100vh - 10px) !important;
+                overflow-y: auto !important;
+                padding: 10px 12px !important;
+                border-radius: 16px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start px-2.5 sm:px-4 py-3 sm:py-4 gap-3">
@@ -525,17 +554,27 @@
     <!-- Thông báo lỗi an toàn (thay thế hoàn toàn alert()) -->
     <div id="errorToast" class="hidden w-full max-w-[1220px] rounded-xl bg-rose-950/90 border border-rose-400/60 px-4 py-2 text-xs text-rose-100"></div>
 
+    <!-- Banner đánh thức máy chủ Render -->
+    <div id="serverWakeBanner" class="hidden w-full max-w-[1220px] rounded-xl bg-amber-950/90 border border-amber-400/50 px-3.5 py-2 text-xs text-amber-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+            <span id="serverWakeText" class="font-semibold">Đang đánh thức máy chủ... vui lòng chờ giây lát</span>
+        </div>
+        <span id="serverWakeStatus" class="text-[11px] text-amber-300 font-bold shrink-0">Đang kết nối...</span>
+    </div>
+
     <!-- Đấu trường chính -->
     <main id="arenaShell" class="w-full max-w-[1220px]">
         <canvas id="gameCanvas"></canvas>
 
         <!-- HUD trên đầu sân đấu (không chặn thao tác chuột) -->
-        <div class="pointer-events-none absolute top-0 inset-x-0 z-10 p-2.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-4">
+        <div id="battleHud" class="pointer-events-none absolute top-0 inset-x-0 z-10 p-2.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-4">
             <!-- Thanh thông số P1 -->
             <div class="flex-1 max-w-[44%] flex flex-col gap-1">
                 <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <span class="px-1.5 py-0.5 rounded-md bg-rose-500/25 border border-rose-400/50 text-rose-300 font-display font-bold text-[10px] sm:text-xs shrink-0">P1</span>
+                        <span id="p1TitleBadge" class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-bold border bg-slate-700/80 text-slate-200 border-slate-500/50 shrink-0">Tân Binh</span>
                         <span id="p1NameLabel" class="font-bold text-[11px] sm:text-sm text-rose-100 truncate">🔥 HỎA LONG</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -574,6 +613,7 @@
                 <div class="flex items-center justify-between gap-1.5 flex-row-reverse">
                     <div class="flex items-center gap-1.5 flex-row-reverse min-w-0">
                         <span id="p2Tag" class="px-1.5 py-0.5 rounded-md bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 font-display font-bold text-[10px] sm:text-xs shrink-0">P2</span>
+                        <span id="p2TitleBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold border bg-slate-700/80 text-slate-200 border-slate-500/50 shrink-0"></span>
                         <span id="p2NameLabel" class="font-bold text-[11px] sm:text-sm text-cyan-100 truncate">LÔI ẢNH ⚡</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -745,13 +785,47 @@
                     Giữ <span class="text-amber-300 font-semibold">S / ↓</span> để đỡ (đúng lúc sẽ <span class="text-emerald-300 font-semibold">Phản Đòn</span>). Đúp trái/phải để Lướt né. Đầy 100% khí nhấn <span class="text-yellow-300 font-bold">C / L</span> tung <span class="text-yellow-300 font-bold">Siêu Tất Sát</span>!
                 </p>
 
+                <!-- Thẻ Hồ Sơ Người Chơi (Main Menu) -->
+                <div id="profileCardSection" class="rounded-2xl bg-slate-950/80 border border-slate-700/70 px-3 py-2 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-left">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center font-display font-bold text-slate-950 text-sm shrink-0">🥋</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span id="profileNameText" class="font-bold text-xs sm:text-sm text-white truncate">Chiến Binh</span>
+                                <button type="button" id="btnEditProfileName" title="Đổi tên" class="text-[11px] text-slate-400 hover:text-amber-300 px-1">✏️</button>
+                                <span id="profileTitleBadge" class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-slate-700/80 text-slate-200 border-slate-500/50">Tân Binh</span>
+                                <span id="profileLevelBadge" class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[10px] font-extrabold">Lv.1</span>
+                            </div>
+                            <div id="profileRenameBox" class="hidden flex items-center gap-1 mt-1">
+                                <input id="profileNameInput" type="text" maxlength="18" placeholder="Tên mới..." class="w-32 px-2 py-0.5 rounded-lg bg-slate-900 border border-amber-400/60 text-xs text-white focus:outline-none" />
+                                <button type="button" id="btnSaveProfileName" class="px-2 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-[10px] font-bold text-emerald-200">Lưu</button>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="w-24 sm:w-32 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                    <div id="profileXpFill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300" style="width: 0%;"></div>
+                                </div>
+                                <span id="profileXpText" class="text-[10px] text-slate-400 font-semibold">0/100 XP</span>
+                                <span id="profileStatsMini" class="hidden sm:inline text-[10px] text-slate-400">0T / 0 Trận • Chuỗi: 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-extrabold">
+                            🪙 <span id="profileCoinsText">150</span>
+                        </div>
+                        <button type="button" id="btnOpenShop" class="game-btn text-xs px-3 py-1.5 border-amber-400/60 bg-amber-500/20 text-amber-100">
+                            🛍️ Cửa Hàng Skin
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Thanh chọn chế độ chơi nhanh -->
                 <div id="modeSelectorBar" class="flex flex-wrap items-center justify-center gap-1.5 mb-2.5">
-                    <button type="button" id="pickMode2P" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-rose-400/60 bg-rose-500/20 text-rose-100">
-                        👥 2 Người cùng máy
-                    </button>
                     <button type="button" id="pickModeAI" class="game-btn text-[11px] sm:text-xs px-3 py-1.5">
-                        🤖 Đấu với AI
+                        🤖 Đấu AI
+                    </button>
+                    <button type="button" id="pickMode2P" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-rose-400/60 bg-rose-500/20 text-rose-100">
+                        👥 2 Người Cùng Máy
                     </button>
                     <button type="button" id="pickModeOnline" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-emerald-400/45 text-emerald-200">
                         🌐 Đấu Online 1v1
@@ -775,7 +849,7 @@
                                 ⚡ Ghép Trận Nhanh
                             </button>
                             <button type="button" id="btnCancelQuick" class="hidden game-btn text-xs px-3 py-1.5 border-rose-400/50 text-rose-200">
-                                ✖ Hủy Tìm
+                                ✖ Hủy Tìm (<span id="onlineQuickTimer">9s</span>)
                             </button>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -858,8 +932,43 @@
         </div>
     </main>
 
+    <!-- Cửa Hàng Skin / Vệt Chém / Danh Hiệu -->
+    <div id="shopModalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="modal-card-scroll w-full max-w-3xl rounded-3xl bg-slate-900/95 border border-amber-400/40 shadow-2xl p-3 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">🛍️ CỬA HÀNG MỸ PHẨM</h2>
+                    <p class="text-[11px] text-slate-400">Trang bị Skin, Vệt Chém &amp; Danh Hiệu (không cộng chỉ số phá cân bằng)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold">🪙 <span id="shopCoinsDisplay">150 Xu</span></span>
+                    <button type="button" id="btnCloseShop" class="game-btn text-xs px-3 py-1.5 border-rose-400/50 text-rose-200">✖ Đóng</button>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                <button type="button" data-shop-tab="skins">🎨 Skin Tướng (10)</button>
+                <button type="button" data-shop-tab="trails">✨ Vệt Chém</button>
+                <button type="button" data-shop-tab="titles">🏅 Danh Hiệu</button>
+            </div>
+            <div id="shopStatusMsg" class="text-xs font-semibold mb-2 min-h-[16px]"></div>
+            <div id="shopBodyContent" class="max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Màn Hình Tổng Kết Sau Trận -->
+    <div id="summaryModalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="modal-card-scroll w-full max-w-xl rounded-3xl bg-slate-900/95 border border-slate-700/80 shadow-2xl p-3 sm:p-5 text-center">
+            <div id="summaryBody" class="mb-3"></div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" id="btnSummaryRematch" class="game-btn game-btn-primary text-xs sm:text-sm px-5 py-2">⚡ REMATCH</button>
+                <button type="button" id="btnSummaryCharSelect" class="game-btn game-btn-cyan text-xs sm:text-sm px-4 py-2">🥷 ĐỔI TƯỚNG</button>
+                <button type="button" id="btnSummaryMainMenu" class="game-btn text-xs sm:text-sm px-4 py-2">🏠 MENU CHÍNH</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Hàng nút điều khiển nằm NGOÀI Canvas -->
-    <section class="w-full max-w-[1220px] flex flex-col gap-2.5">
+    <section id="bottomControlsSection" class="w-full max-w-[1220px] flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             <button id="btnStartRestart" type="button" class="game-btn game-btn-primary">
                 <span>🔄</span> <span>Đấu Lại</span>
@@ -2769,12 +2878,13 @@
                 this.reset();
             }
 
-            applyCharacter(char) {
+            applyCharacter(char, cosmetic = null) {
                 this.char = char;
                 this.name = char.name;
-                this.color = char.color;
-                this.accent = char.accent;
-                this.coreColor = char.coreColor;
+                this.color = (cosmetic && cosmetic.color) || char.color;
+                this.accent = (cosmetic && cosmetic.accent) || char.accent;
+                this.coreColor = (cosmetic && cosmetic.coreColor) || char.coreColor;
+                this.trailTheme = (cosmetic && cosmetic.trail) || null;
                 this.maxHp = char.maxHp;
                 this.speed = char.speed;
                 this.dmgMult = char.dmgMult;
@@ -2846,6 +2956,7 @@
                 this.superSeq = null;
                 this.exSeq = null;
                 this.recentCastRefund = null;
+                this.predTimer = 0;
 
                 this.afterimages = [];
                 this.weaponTrail = [];
@@ -4836,6 +4947,7 @@
                         game.spawnShockwave(this.x + this.facing * 20, this.y - 60, '#fde047', 110);
                         game.spawnHitSpark(this.x + this.facing * 20, this.y - 60, -this.facing, '#fde047', '#ffffff', true);
                         game.spawnFloatingText(this.x, this.y - 135, 'PHẢN ĐÒN!', '#fde047', 1.25);
+                        if (game.recordMatchParry) game.recordMatchParry(this);
 
                         if (attacker && Math.abs(attacker.x - this.x) < 165) {
                             if (attacker.ccImmunityTimer <= 0) {
@@ -4868,6 +4980,7 @@
                         game.sound.play('guard');
                         game.spawnBurst(this.x + this.facing * 22, this.y - 58, '#93c5fd', 10, 260);
                         game.spawnFloatingText(this.x, this.y - 115, `ĐỠ -${chipDmg}`, '#93c5fd', 0.85);
+                        if (game.recordMatchHit && attacker) game.recordMatchHit(attacker, chipDmg, false);
                         if (this.hp <= 0 && !(game.training && game.training.active)) this.triggerKO(kbX, game);
                         return;
                     }
@@ -4976,6 +5089,9 @@
                 }
                 if (game.recordTrainingHit) {
                     game.recordTrainingHit(totalDmg, Math.round(comboScale * 100), attacker);
+                }
+                if (game.recordMatchHit && attacker) {
+                    game.recordMatchHit(attacker, totalDmg, true);
                 }
 
                 game.hitstop = isHeavy ? 0.085 : 0.044;
@@ -5150,6 +5266,9 @@
                 for (let i = this.weaponTrail.length - 1; i >= 0; i--) {
                     this.weaponTrail[i].alpha -= dt * 7.5;
                     if (this.weaponTrail[i].alpha <= 0) this.weaponTrail.splice(i, 1);
+                }
+                if (this.predTimer > 0) {
+                    this.predTimer = Math.max(0, this.predTimer - dt);
                 }
 
                 const moveX = aiCommand ? aiCommand.moveX : (game.canFight ? input.getMoveX(this.id) : 0);
@@ -5532,6 +5651,9 @@
 
                     // Vẽ vệt vũ khí (weapon trail) 3 lớp phong cách Anime Smear
                     if (this.weaponTrail.length >= 2) {
+                        const trailAccent = (this.trailTheme && this.trailTheme.accent) || this.accent;
+                        const trailColor = (this.trailTheme && this.trailTheme.color) || this.color;
+                        const trailCore = (this.trailTheme && this.trailTheme.core) || '#ffffff';
                         ctx.save();
                         for (let i = 1; i < this.weaponTrail.length; i++) {
                             const p0 = this.weaponTrail[i - 1];
@@ -5539,7 +5661,7 @@
                             const a = Math.max(0, Math.min(p0.alpha, p1.alpha));
                             // Lớp 1: Viền phát sáng ngoài
                             ctx.globalAlpha = a * 0.35;
-                            ctx.fillStyle = this.accent;
+                            ctx.fillStyle = trailAccent;
                             ctx.beginPath();
                             ctx.moveTo(p0.handX, p0.handY);
                             ctx.lineTo(p0.x, p0.y);
@@ -5549,7 +5671,7 @@
                             ctx.fill();
                             // Lớp 2: Màu nguyên tố chủ đạo
                             ctx.globalAlpha = a * 0.65;
-                            ctx.strokeStyle = this.color;
+                            ctx.strokeStyle = trailColor;
                             ctx.lineWidth = 6 * a + 1;
                             ctx.beginPath();
                             ctx.moveTo(p0.x, p0.y);
@@ -5557,7 +5679,7 @@
                             ctx.stroke();
                             // Lớp 3: Lõi trắng rực ở rìa chém
                             ctx.globalAlpha = a * 0.9;
-                            ctx.strokeStyle = '#ffffff';
+                            ctx.strokeStyle = trailCore;
                             ctx.lineWidth = 2.2 * a;
                             ctx.stroke();
                         }
@@ -6439,8 +6561,20 @@
                 this.rotateDismissed = false;
                 this.mobileTouchEnabled = this.detectMobileTouch();
 
+                this.matchStats = {
+                    p1: { dmg: 0, hits: 0, maxCombo: 0, parries: 0 },
+                    p2: { dmg: 0, hits: 0, maxCombo: 0, parries: 0 }
+                };
+                this.matchStartTime = performance.now();
+                this.aiOppName = null;
+                this.isQuickMatchAI = false;
+                this.quickFallbackTimer = null;
+                this.quickCountdownInterval = null;
+
                 this.cacheDOM();
                 this.initUI();
+                document.body.classList.add('in-main-menu');
+                this.checkServerHealth();
                 if (this.mobileTouchEnabled) {
                     this.setMobileTouchMode(true);
                 }
@@ -6500,7 +6634,24 @@
                     fpsBadge: document.getElementById('fpsBadge'),
                     p1NameLabel: document.getElementById('p1NameLabel'),
                     p2NameLabel: document.getElementById('p2NameLabel'),
+                    p1TitleBadge: document.getElementById('p1TitleBadge'),
+                    p2TitleBadge: document.getElementById('p2TitleBadge'),
                     p2Tag: document.getElementById('p2Tag'),
+                    serverWakeBanner: document.getElementById('serverWakeBanner'),
+                    serverWakeText: document.getElementById('serverWakeText'),
+                    serverWakeStatus: document.getElementById('serverWakeStatus'),
+                    profileCardSection: document.getElementById('profileCardSection'),
+                    modeSelectorBar: document.getElementById('modeSelectorBar'),
+                    btnEditProfileName: document.getElementById('btnEditProfileName'),
+                    profileRenameBox: document.getElementById('profileRenameBox'),
+                    profileNameInput: document.getElementById('profileNameInput'),
+                    btnSaveProfileName: document.getElementById('btnSaveProfileName'),
+                    btnOpenShop: document.getElementById('btnOpenShop'),
+                    onlineQuickTimer: document.getElementById('onlineQuickTimer'),
+                    summaryModalOverlay: document.getElementById('summaryModalOverlay'),
+                    btnSummaryRematch: document.getElementById('btnSummaryRematch'),
+                    btnSummaryCharSelect: document.getElementById('btnSummaryCharSelect'),
+                    btnSummaryMainMenu: document.getElementById('btnSummaryMainMenu'),
                     p1HpFill: document.getElementById('p1HpFill'),
                     p1HpTrail: document.getElementById('p1HpTrail'),
                     p1HpText: document.getElementById('p1HpText'),
@@ -6620,6 +6771,82 @@
             initUI() {
                 this.renderRoster();
                 this.updateModeUI();
+                if (window.StickmanProgression) {
+                    window.StickmanProgression.renderProfileUI();
+                    window.StickmanProgression.bindShopTabs();
+                }
+
+                if (this.dom.btnEditProfileName && this.dom.profileRenameBox) {
+                    this.dom.btnEditProfileName.addEventListener('click', () => {
+                        const isHidden = this.dom.profileRenameBox.classList.contains('hidden');
+                        this.dom.profileRenameBox.classList.toggle('hidden', !isHidden);
+                        if (isHidden && this.dom.profileNameInput && window.StickmanProgression) {
+                            this.dom.profileNameInput.value = window.StickmanProgression.getProfile().name;
+                            this.dom.profileNameInput.focus();
+                        }
+                    });
+                }
+                if (this.dom.btnSaveProfileName && this.dom.profileNameInput) {
+                    const saveName = () => {
+                        if (window.StickmanProgression) {
+                            window.StickmanProgression.setName(this.dom.profileNameInput.value);
+                        }
+                        if (this.dom.profileRenameBox) this.dom.profileRenameBox.classList.add('hidden');
+                    };
+                    this.dom.btnSaveProfileName.addEventListener('click', saveName);
+                    this.dom.profileNameInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveName();
+                        }
+                    });
+                }
+                if (this.dom.btnOpenShop) {
+                    this.dom.btnOpenShop.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (window.StickmanProgression) {
+                            window.StickmanProgression.openShop(CHARACTERS, this.p1CharIdx, () => {
+                                this.applyPickedCharacters();
+                                this.syncOnlineCosmetics();
+                            });
+                        }
+                    });
+                }
+                if (this.dom.btnSummaryRematch) {
+                    this.dom.btnSummaryRematch.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (this.mode === 'online') {
+                            this.requestOnlineRematch();
+                            return;
+                        }
+                        if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                        this.startMatch();
+                    });
+                }
+                if (this.dom.btnSummaryCharSelect) {
+                    this.dom.btnSummaryCharSelect.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                        this.isQuickMatchAI = false;
+                        this.aiOppName = null;
+                        if (this.mode === 'online' && this.net.socket && this.net.roomCode) {
+                            this.net.socket.emit('return_lobby');
+                        }
+                        this.openCharSelect();
+                    });
+                }
+                if (this.dom.btnSummaryMainMenu) {
+                    this.dom.btnSummaryMainMenu.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                        this.isQuickMatchAI = false;
+                        this.aiOppName = null;
+                        if (this.mode === 'online') {
+                            this.leaveOnlineRoom();
+                        }
+                        this.openCharSelect();
+                    });
+                }
 
                 this.dom.modalStartBtn.addEventListener('click', () => {
                     this.sound.unlock();
@@ -6693,6 +6920,7 @@
                 });
 
                 this.dom.btnCancelQuick.addEventListener('click', () => {
+                    this.clearQuickFallbackTimer();
                     if (this.net.socket) this.net.socket.emit('cancel_quick');
                     this.dom.btnCancelQuick.classList.add('hidden');
                     this.dom.btnQuickMatch.classList.remove('hidden');
@@ -6947,12 +7175,48 @@
                 this.dom.p2SkillInfo.innerHTML = `<b class="text-cyan-300">C1:</b> ${c2.specialName} • <b class="text-emerald-300">C2:</b> ${c2.skill2Name} • <b class="text-orange-300">C3:</b> ${sd2.skill3Name} • <b class="text-sky-300">W/S+U:</b> ${sd2.airVarName} / ${sd2.guardVarName} • <b class="text-yellow-300">Ult:</b> ${c2.superName}`;
             }
 
+            getLocalCosmetic(charId) {
+                if (!window.StickmanProgression) return null;
+                const baseChar = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+                const skin = window.StickmanProgression.getEquippedSkin(charId, baseChar);
+                const trail = window.StickmanProgression.getEquippedTrail();
+                const title = window.StickmanProgression.getEquippedTitle();
+                const prof = window.StickmanProgression.getProfile();
+                return {
+                    name: prof.name,
+                    title: title ? title.name : 'Tân Binh',
+                    color: skin.color,
+                    accent: skin.accent,
+                    coreColor: skin.coreColor,
+                    skin: { color: skin.color, accent: skin.accent, coreColor: skin.coreColor },
+                    trail: trail && trail.color ? { color: trail.color, accent: trail.accent, core: trail.core } : null
+                };
+            }
+
+            syncOnlineCosmetics() {
+                if (this.mode === 'online' && this.net.socket && this.net.roomCode) {
+                    const myCharIdx = this.net.role === 'p2' ? this.p2CharIdx : this.p1CharIdx;
+                    const ch = CHARACTERS[myCharIdx] || CHARACTERS[0];
+                    this.net.socket.emit('update_cosmetic', this.getLocalCosmetic(ch.id));
+                }
+            }
+
             applyPickedCharacters() {
-                this.p1.applyCharacter(CHARACTERS[this.p1CharIdx]);
-                this.p2.applyCharacter(CHARACTERS[this.p2CharIdx]);
+                const c1 = CHARACTERS[this.p1CharIdx];
+                const c2 = CHARACTERS[this.p2CharIdx];
+                let p1Cos = null;
+                let p2Cos = null;
+                if (this.mode === 'online') {
+                    p1Cos = this.net.role === 'p1' ? this.getLocalCosmetic(c1.id) : (this.net.p1Cosmetic && this.net.p1Cosmetic.skin ? { ...this.net.p1Cosmetic.skin, trail: this.net.p1Cosmetic.trail } : null);
+                    p2Cos = this.net.role === 'p2' ? this.getLocalCosmetic(c2.id) : (this.net.p2Cosmetic && this.net.p2Cosmetic.skin ? { ...this.net.p2Cosmetic.skin, trail: this.net.p2Cosmetic.trail } : null);
+                } else {
+                    p1Cos = this.getLocalCosmetic(c1.id);
+                }
+                this.p1.applyCharacter(c1, p1Cos);
+                this.p2.applyCharacter(c2, p2Cos);
                 this.p1.reset();
                 this.p2.reset();
-                this.syncHUD();
+                this.syncHUD(true);
             }
 
             randomizeCharacters() {
@@ -6966,6 +7230,11 @@
             }
 
             setMode(newMode) {
+                this.clearQuickFallbackTimer();
+                if (newMode !== 'ai') {
+                    this.isQuickMatchAI = false;
+                    this.aiOppName = null;
+                }
                 if (this.mode === 'online' && newMode !== 'online' && this.net.roomCode) {
                     this.leaveOnlineRoom();
                 }
@@ -7187,6 +7456,25 @@
                 this.camKickY = 0;
             }
 
+            recordMatchHit(attacker, dmg, isFullHit = true) {
+                if (!this.matchStats) return;
+                const key = attacker === this.p1 ? 'p1' : 'p2';
+                const st = this.matchStats[key];
+                st.dmg += Math.max(0, Math.round(dmg || 0));
+                if (isFullHit) {
+                    st.hits += 1;
+                    if (attacker.comboCount > st.maxCombo) {
+                        st.maxCombo = attacker.comboCount;
+                    }
+                }
+            }
+
+            recordMatchParry(defender) {
+                if (!this.matchStats) return;
+                const key = defender === this.p1 ? 'p1' : 'p2';
+                this.matchStats[key].parries += 1;
+            }
+
             startMatch(fromNetwork = false) {
                 if (this.mode === 'online' && !fromNetwork) {
                     this.toggleOnlineReady();
@@ -7195,11 +7483,17 @@
                 this.paused = false;
                 this.dom.pauseText.textContent = 'Tạm Dừng';
                 this.dom.modalOverlay.classList.add('hidden');
+                if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                document.body.classList.remove('in-main-menu');
                 this.p1.wins = 0;
                 this.p2.wins = 0;
                 this.round = 1;
-                this.p1.applyCharacter(CHARACTERS[this.p1CharIdx]);
-                this.p2.applyCharacter(CHARACTERS[this.p2CharIdx]);
+                this.matchStats = {
+                    p1: { dmg: 0, hits: 0, maxCombo: 0, parries: 0 },
+                    p2: { dmg: 0, hits: 0, maxCombo: 0, parries: 0 }
+                };
+                this.matchStartTime = performance.now();
+                this.applyPickedCharacters();
                 this.startRound();
                 this.updateMobileTouchVisibility();
             }
@@ -7252,6 +7546,11 @@
                 this.paused = true;
                 this.canFight = false;
                 this.input.resetAll();
+                document.body.classList.add('in-main-menu');
+                if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                if (this.dom.profileCardSection) this.dom.profileCardSection.classList.remove('hidden');
+                if (this.dom.modeSelectorBar) this.dom.modeSelectorBar.classList.remove('hidden');
+                if (window.StickmanProgression) window.StickmanProgression.renderProfileUI();
                 this.dom.rosterSection.classList.remove('hidden');
                 this.dom.keySummarySection.classList.remove('hidden');
                 this.dom.modalRandomBtn.classList.remove('hidden');
@@ -7275,6 +7574,8 @@
 
             openHelp() {
                 if (this.phase === 'fight') this.paused = true;
+                if (this.dom.profileCardSection) this.dom.profileCardSection.classList.add('hidden');
+                if (this.dom.modeSelectorBar) this.dom.modeSelectorBar.classList.add('hidden');
                 this.dom.rosterSection.classList.add('hidden');
                 this.dom.keySummarySection.classList.remove('hidden');
                 this.dom.modalRandomBtn.classList.add('hidden');
@@ -7316,6 +7617,8 @@
                 this.dom.pauseText.textContent = this.paused ? 'Tiếp Tục' : 'Tạm Dừng';
                 if (this.paused) {
                     this.input.resetAll();
+                    if (this.dom.profileCardSection) this.dom.profileCardSection.classList.add('hidden');
+                    if (this.dom.modeSelectorBar) this.dom.modeSelectorBar.classList.add('hidden');
                     this.dom.rosterSection.classList.add('hidden');
                     this.dom.keySummarySection.classList.remove('hidden');
                     this.dom.modalRandomBtn.classList.add('hidden');
@@ -7375,23 +7678,138 @@
                 this.hideBanner();
                 const p1Won = this.p1.wins >= WINS_NEEDED;
                 const champ = p1Won ? this.p1 : this.p2;
-                const label = p1Won ? `NGƯỜI CHƠI 1 — ${champ.name}` : `${this.mode === 'ai' ? 'AI' : 'NGƯỜI CHƠI 2'} — ${champ.name}`;
+                const p2DisplayName = (this.mode === 'ai' && this.aiOppName)
+                    ? `${this.aiOppName} (${this.p2.name})`
+                    : (this.mode === 'ai' ? `AI ${this.p2.name}` : `P2 ${this.p2.name}`);
+                const winnerLabel = p1Won ? `P1 ${champ.name}` : p2DisplayName;
+                const durationSec = Math.max(1, Math.round((performance.now() - (this.matchStartTime || performance.now())) / 1000));
 
-                this.dom.rosterSection.classList.remove('hidden');
-                this.dom.keySummarySection.classList.add('hidden');
-                this.dom.modalRandomBtn.classList.remove('hidden');
-                this.dom.modalBadge.textContent = `TỶ SỐ CHUNG CUỘC ${this.p1.wins} - ${this.p2.wins}`;
-                this.dom.modalTitle.textContent = `🏆 ${label} VÔ ĐỊCH!`;
-                this.dom.modalDesc.textContent = this.mode === 'online'
-                    ? 'Bấm Tái Đấu để gửi lời mời đấu lại (cần cả 2 người xác nhận)!'
-                    : 'Đổi tướng ngay bên dưới hoặc bấm Đấu Lại để phục thù!';
-                this.dom.modalStartBtn.textContent = this.mode === 'online' ? '🔄 ĐẤU LẠI (0/2)' : '⚔️ TÁI ĐẤU NGAY';
-                this.renderRoster();
-                this.dom.modalOverlay.classList.remove('hidden');
-                this.updateMobileTouchVisibility();
                 if (this.mode === 'online' && this.net.role === 'p1') {
-                    this.emitHostEvent({ type: 'matchOver', p1Wins: this.p1.wins, p2Wins: this.p2.wins });
+                    this.emitHostEvent({
+                        type: 'matchOver',
+                        p1Wins: this.p1.wins,
+                        p2Wins: this.p2.wins,
+                        matchStats: this.matchStats,
+                        durationSec
+                    });
                 }
+
+                const isLocalP2 = (this.mode === 'online' && this.net.role === 'p2');
+                const myWon = isLocalP2 ? !p1Won : p1Won;
+                const myStats = isLocalP2 ? this.matchStats.p2 : this.matchStats.p1;
+
+                const reward = window.StickmanProgression
+                    ? window.StickmanProgression.recordMatchResult({
+                        won: myWon,
+                        mode: this.isQuickMatchAI ? 'ai' : this.mode,
+                        myStats,
+                        durationSec,
+                        isTraining: Boolean(this.training && this.training.active)
+                    })
+                    : null;
+
+                if (this.dom.summaryModalOverlay && window.StickmanProgression) {
+                    window.StickmanProgression.renderMatchSummary({
+                        p1Name: `P1 ${this.p1.name}`,
+                        p2Name: p2DisplayName,
+                        p1Wins: this.p1.wins,
+                        p2Wins: this.p2.wins,
+                        winnerLabel,
+                        p1Stats: this.matchStats.p1,
+                        p2Stats: this.matchStats.p2,
+                        durationSec,
+                        reward
+                    });
+                    if (this.dom.btnSummaryRematch) {
+                        this.dom.btnSummaryRematch.textContent = this.mode === 'online' ? '🔄 REMATCH (0/2)' : '⚡ REMATCH';
+                    }
+                    this.dom.modalOverlay.classList.add('hidden');
+                    this.dom.summaryModalOverlay.classList.remove('hidden');
+                } else {
+                    this.dom.rosterSection.classList.remove('hidden');
+                    this.dom.keySummarySection.classList.add('hidden');
+                    this.dom.modalRandomBtn.classList.remove('hidden');
+                    this.dom.modalBadge.textContent = `TỶ SỐ CHUNG CUỘC ${this.p1.wins} - ${this.p2.wins}`;
+                    this.dom.modalTitle.textContent = `🏆 ${winnerLabel} VÔ ĐỊCH!`;
+                    this.dom.modalStartBtn.textContent = this.mode === 'online' ? '🔄 ĐẤU LẠI (0/2)' : '⚔️ TÁI ĐẤU NGAY';
+                    this.renderRoster();
+                    this.dom.modalOverlay.classList.remove('hidden');
+                }
+                this.updateMobileTouchVisibility();
+            }
+
+            checkServerHealth() {
+                const banner = this.dom.serverWakeBanner;
+                const statusEl = this.dom.serverWakeStatus;
+                if (!banner) return;
+                let done = false;
+                const slowTimer = setTimeout(() => {
+                    if (!done) banner.classList.remove('hidden');
+                }, 350);
+
+                fetch('/health', { cache: 'no-store' })
+                    .then((res) => {
+                        done = true;
+                        clearTimeout(slowTimer);
+                        if (res.ok) {
+                            banner.classList.add('hidden');
+                        } else if (statusEl) {
+                            statusEl.textContent = `HTTP ${res.status}`;
+                        }
+                    })
+                    .catch(() => {
+                        done = true;
+                        clearTimeout(slowTimer);
+                        banner.classList.remove('hidden');
+                        if (statusEl) statusEl.textContent = 'Đang thử kết nối lại...';
+                    });
+            }
+
+            clearQuickFallbackTimer() {
+                if (this.quickFallbackTimer) {
+                    clearTimeout(this.quickFallbackTimer);
+                    this.quickFallbackTimer = null;
+                }
+                if (this.quickCountdownInterval) {
+                    clearInterval(this.quickCountdownInterval);
+                    this.quickCountdownInterval = null;
+                }
+            }
+
+            startQuickFallbackTimer(timeoutMs = 9000) {
+                this.clearQuickFallbackTimer();
+                let secsLeft = Math.max(1, Math.ceil(timeoutMs / 1000));
+                if (this.dom.onlineQuickTimer) this.dom.onlineQuickTimer.textContent = `${secsLeft}s`;
+                this.setOnlineStatus(`🔍 Đang tìm đối thủ... (${secsLeft}s)`);
+
+                this.quickCountdownInterval = setInterval(() => {
+                    secsLeft = Math.max(0, secsLeft - 1);
+                    if (this.dom.onlineQuickTimer) this.dom.onlineQuickTimer.textContent = `${secsLeft}s`;
+                    if (secsLeft > 0) {
+                        this.setOnlineStatus(`🔍 Đang tìm đối thủ... (${secsLeft}s)`);
+                    }
+                }, 1000);
+
+                this.quickFallbackTimer = setTimeout(() => {
+                    this.clearQuickFallbackTimer();
+                    if (this.net.roomCode || this.mode !== 'online') return;
+                    if (this.net.socket) this.net.socket.emit('cancel_quick');
+                    this.dom.btnCancelQuick.classList.add('hidden');
+                    this.dom.btnQuickMatch.classList.remove('hidden');
+
+                    const botNames = ['MinhKha99', 'HuyDragon', 'TuanShadow', 'LinhKun', 'PhongBlade', 'KietProVN', 'BaoLong2k', 'DatStick'];
+                    const pickedName = botNames[Math.floor(Math.random() * botNames.length)];
+                    const randChar = Math.floor(Math.random() * CHARACTERS.length);
+
+                    this.isQuickMatchAI = true;
+                    this.aiOppName = pickedName;
+                    this.p2CharIdx = randChar;
+                    this.setMode('ai');
+                    this.isQuickMatchAI = true;
+                    this.aiOppName = pickedName;
+                    this.startMatch();
+                    this.showBanner('ĐÃ TÌM THẤY ĐỐI THỦ!', `${pickedName} (${CHARACTERS[randChar].name})`);
+                }, timeoutMs);
             }
 
             // ============================================================
@@ -7406,8 +7824,19 @@
                 const socket = io();
                 this.net.socket = socket;
 
+                if (this.dom.serverWakeBanner && !this.net.connected) {
+                    const wakeTimer = setTimeout(() => {
+                        if (!this.net.connected && this.dom.serverWakeBanner) {
+                            this.dom.serverWakeBanner.classList.remove('hidden');
+                            if (this.dom.serverWakeStatus) this.dom.serverWakeStatus.textContent = 'Đang kết nối Socket...';
+                        }
+                    }, 350);
+                    socket.once('connect', () => clearTimeout(wakeTimer));
+                }
+
                 socket.on('connect', () => {
                     this.net.connected = true;
+                    if (this.dom.serverWakeBanner) this.dom.serverWakeBanner.classList.add('hidden');
                 });
 
                 socket.on('disconnect', () => {
@@ -7436,6 +7865,8 @@
                     this.net.opponentConnected = Boolean(data.opponentConnected);
                     this.net.p1Ready = Boolean(data.p1Ready);
                     this.net.p2Ready = Boolean(data.p2Ready);
+                    if (data.p1Cosmetic !== undefined) this.net.p1Cosmetic = data.p1Cosmetic;
+                    if (data.p2Cosmetic !== undefined) this.net.p2Cosmetic = data.p2Cosmetic;
                     if (data.trainingConfig) {
                         this.training.noCooldown = Boolean(data.trainingConfig.noCooldown);
                         this.training.infiniteEnergy = Boolean(data.trainingConfig.infiniteEnergy);
@@ -7457,7 +7888,9 @@
                 };
 
                 socket.on('room_joined', (data) => {
+                    this.clearQuickFallbackTimer();
                     syncLobbyPayload(data);
+                    this.syncOnlineCosmetics();
                     this.setOnlineStatus(`✅ Đã vào phòng ${data.roomCode} (${data.role.toUpperCase()}).`);
                 });
 
@@ -7476,10 +7909,11 @@
                     this.setOnlineStatus('⚠️ Chủ phòng cũ đã thoát. Bạn trở thành P1 (Chủ phòng)!', true);
                 });
 
-                socket.on('quick_searching', () => {
+                socket.on('quick_searching', (data) => {
                     this.dom.btnQuickMatch.classList.add('hidden');
                     this.dom.btnCancelQuick.classList.remove('hidden');
-                    this.setOnlineStatus('🔍 Đang tìm đối thủ ghép trận...');
+                    const timeoutMs = (data && data.timeoutMs) ? data.timeoutMs : 9000;
+                    this.startQuickFallbackTimer(timeoutMs);
                 });
 
                 socket.on('room_error', (err) => {
@@ -7500,6 +7934,9 @@
                 });
 
                 socket.on('match_start', (data) => {
+                    this.clearQuickFallbackTimer();
+                    if (data.p1Cosmetic !== undefined) this.net.p1Cosmetic = data.p1Cosmetic;
+                    if (data.p2Cosmetic !== undefined) this.net.p2Cosmetic = data.p2Cosmetic;
                     this.net.roomMode = data.mode || 'battle';
                     this.training.active = (this.net.roomMode === 'training');
                     this.training.isOnline = this.training.active;
@@ -7585,7 +8022,9 @@
                     const count = (this.net.p1Rematch ? 1 : 0) + (this.net.p2Rematch ? 1 : 0);
                     const iClicked = this.net.role === 'p1' ? this.net.p1Rematch : this.net.p2Rematch;
                     if (this.phase === 'matchOver') {
-                        this.dom.modalStartBtn.textContent = iClicked ? `⏳ CHỜ ĐỐI THỦ (${count}/2)` : `🔄 ĐẤU LẠI (${count}/2)`;
+                        const txt = iClicked ? `⏳ CHỜ ĐỐI THỦ (${count}/2)` : `🔄 REMATCH (${count}/2)`;
+                        this.dom.modalStartBtn.textContent = txt;
+                        if (this.dom.btnSummaryRematch) this.dom.btnSummaryRematch.textContent = txt;
                     }
                 });
             }
@@ -7688,6 +8127,9 @@
             handleHostEvent(evt) {
                 if (!evt || !evt.type) return;
                 if (evt.type === 'sound') {
+                    if (this.net.role === 'p2' && this.p2 && this.p2.predTimer > 0 && (evt.name === 'light' || evt.name === 'heavy' || evt.name === 'dash')) {
+                        return;
+                    }
                     this.sound.play(evt.name);
                 } else if (evt.type === 'burst') {
                     this.spawnBurst(evt.x, evt.y, evt.color, evt.count, evt.speed);
@@ -7707,6 +8149,8 @@
                 } else if (evt.type === 'matchOver') {
                     this.p1.wins = evt.p1Wins;
                     this.p2.wins = evt.p2Wins;
+                    if (evt.matchStats) this.matchStats = evt.matchStats;
+                    if (evt.durationSec) this.matchStartTime = performance.now() - evt.durationSec * 1000;
                     this.finishMatch();
                 }
             }
@@ -7833,13 +8277,17 @@
                 f.hp = s.hp;
                 f.maxHp = s.maxHp;
                 f.energy = s.energy;
-                f.state = s.state;
-                f.stateTimer = s.stateTimer;
+                const keepPred = (f === this.p2 && this.net.role === 'p2' && f.predTimer > 0 && s.state === 'idle');
+                if (!keepPred) {
+                    f.state = s.state;
+                    f.stateTimer = s.stateTimer;
+                    f.attackData = s.attackData;
+                    f.attackElapsed = s.attackElapsed || 0;
+                    f.dashTimer = s.dashTimer;
+                }
                 f.animTime = s.animTime;
                 f.onGround = s.onGround;
                 f.isGuarding = s.isGuarding;
-                f.attackData = s.attackData;
-                f.attackElapsed = s.attackElapsed || 0;
                 f.comboCount = s.comboCount;
                 f.wins = s.wins;
                 f.freezeTimer = s.freezeTimer;
@@ -7850,7 +8298,7 @@
                 f.titanHammerScale = s.titanHammerScale || 1;
                 f.flashTimer = s.flashTimer;
                 f.hitFlashTimer = s.hitFlashTimer;
-                f.dashTimer = s.dashTimer;
+                if (!keepPred) f.dashTimer = s.dashTimer;
                 f.invulnTimer = s.invulnTimer;
                 if (s.cooldowns) f.cooldowns = { ...f.cooldowns, ...s.cooldowns };
                 f.ccImmunityTimer = s.ccImmunityTimer || 0;
@@ -7930,6 +8378,29 @@
                 const kiCharge = this.canFight ? Boolean(this.input.isKiChargeHeld('p2')) : false;
 
                 const hasAction = jump || light || heavy || special || skill1 || skill2 || skill3 || skill1Air || skill1Guard || skill3OrGuard || ult || burstRush || exFusion || dash !== null || downTap;
+
+                // Phản hồi cục bộ tức thì (Cosmetic Prediction) cho P2 Online để giảm cảm giác trễ
+                if (this.canFight && !this.paused && this.p2 && this.p2.stunTimer <= 0 && this.p2.freezeTimer <= 0) {
+                    if (light && this.p2.state !== 'attack') {
+                        this.p2.state = 'attack';
+                        this.p2.attackData = { name: 'light', startup: 0.05, active: 0.1, recovery: 0.12, width: 82, height: 64, heavy: false };
+                        this.p2.attackElapsed = 0;
+                        this.p2.predTimer = 0.22;
+                        this.sound.play('light');
+                    } else if (heavy && this.p2.getCd('heavy') <= 0 && this.p2.state !== 'attack') {
+                        this.p2.state = 'attack';
+                        this.p2.attackData = { name: 'heavy', startup: 0.12, active: 0.12, recovery: 0.18, width: 102, height: 74, heavy: true };
+                        this.p2.attackElapsed = 0;
+                        this.p2.predTimer = 0.24;
+                        this.sound.play('heavy');
+                    } else if (dash !== null && this.p2.getCd('dash') <= 0) {
+                        this.p2.state = 'dash';
+                        this.p2.dashTimer = 0.18;
+                        this.p2.predTimer = 0.20;
+                        this.sound.play('dash');
+                        this.spawnBurst(this.p2.x, this.p2.y - 40, this.p2.accent, 6, 180);
+                    }
+                }
                 const now = performance.now();
                 const stateChanged = moveX !== this.net.lastSentMoveX || guard !== this.net.lastSentGuard || upHeld !== this.net.lastSentUpHeld || kiCharge !== this.net.lastSentKiCharge;
 
@@ -9144,7 +9615,9 @@
                 const p2En = Math.floor(this.p2.energy);
 
                 const p1Label = `${this.p1.char.emoji} ${this.p1.name}`;
-                const p2Label = `${this.p2.name} ${this.p2.char.emoji}`;
+                const p2Label = (this.mode === 'ai' && this.aiOppName)
+                    ? `${this.aiOppName} (${this.p2.name}) ${this.p2.char.emoji}`
+                    : `${this.p2.name} ${this.p2.char.emoji}`;
                 if (c.p1Label !== p1Label) {
                     c.p1Label = p1Label;
                     this.dom.p1NameLabel.textContent = p1Label;
@@ -9156,6 +9629,20 @@
                     this.dom.p2NameLabel.textContent = p2Label;
                     this.dom.p2HpFill.style.background = this.p2.char.hpGradP2;
                     this.bgCacheDirty = true;
+                }
+                if (this.dom.p1TitleBadge && window.StickmanProgression) {
+                    const t1 = (this.mode === 'online' && this.net.role === 'p2')
+                        ? (this.net.p1Cosmetic && this.net.p1Cosmetic.title)
+                        : window.StickmanProgression.getEquippedTitle().name;
+                    this.dom.p1TitleBadge.textContent = t1 || '';
+                    this.dom.p1TitleBadge.classList.toggle('hidden', !t1);
+                }
+                if (this.dom.p2TitleBadge && window.StickmanProgression) {
+                    const t2 = (this.mode === 'online' && this.net.role === 'p2')
+                        ? window.StickmanProgression.getEquippedTitle().name
+                        : (this.mode === 'online' && this.net.p2Cosmetic ? this.net.p2Cosmetic.title : '');
+                    this.dom.p2TitleBadge.textContent = t2 || '';
+                    this.dom.p2TitleBadge.classList.toggle('hidden', !t2);
                 }
 
                 if (c.p1HpKey !== `${p1Hp}/${this.p1.maxHp}`) {
