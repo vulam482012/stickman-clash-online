@@ -19,7 +19,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 app.use(express.static(PUBLIC_DIR));
 
 app.get('/health', (_req, res) => {
-    res.json({ ok: true, rooms: rooms.size, queue: quickQueue.length });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, rooms: rooms.size, queue: quickQueue.length, uptime: Math.round(process.uptime()) });
 });
 
 app.get('*', (_req, res) => {
@@ -99,6 +100,8 @@ function getLobbyPayload(room, role) {
         p2Char: room.p2Char,
         p1Ready: room.p1Ready,
         p2Ready: room.p2Ready,
+        p1Cosmetic: room.p1Cosmetic || null,
+        p2Cosmetic: room.p2Cosmetic || null,
         opponentConnected: Boolean(room.p1 && room.p2)
     };
 }
@@ -221,11 +224,26 @@ io.on('connection', (socket) => {
         }
 
         quickQueue.push(socket.id);
-        socket.emit('quick_searching');
+        socket.emit('quick_searching', { timeoutMs: 9000 });
     });
 
     socket.on('cancel_quick', () => {
         removeFromQueue(socket.id);
+    });
+
+    socket.on('update_cosmetic', (payload) => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || !payload || typeof payload !== 'object') return;
+        const clean = {
+            name: typeof payload.name === 'string' ? payload.name.slice(0, 18) : null,
+            title: typeof payload.title === 'string' ? payload.title.slice(0, 24) : null,
+            skin: payload.skin && typeof payload.skin === 'object' ? payload.skin : null,
+            trail: payload.trail && typeof payload.trail === 'object' ? payload.trail : null
+        };
+        if (room.p1 === socket.id) room.p1Cosmetic = clean;
+        else if (room.p2 === socket.id) room.p2Cosmetic = clean;
+        emitLobbyState(room);
     });
 
     socket.on('leave_room', () => {
@@ -271,7 +289,9 @@ io.on('connection', (socket) => {
                 mode: room.mode || 'battle',
                 trainingConfig: room.trainingConfig || { noCooldown: false, infiniteEnergy: false, autoHeal: true },
                 p1Char: room.p1Char,
-                p2Char: room.p2Char
+                p2Char: room.p2Char,
+                p1Cosmetic: room.p1Cosmetic || null,
+                p2Cosmetic: room.p2Cosmetic || null
             });
         }
     });
@@ -370,7 +390,9 @@ io.on('connection', (socket) => {
                 mode: room.mode || 'battle',
                 trainingConfig: room.trainingConfig || { noCooldown: false, infiniteEnergy: false, autoHeal: true },
                 p1Char: room.p1Char,
-                p2Char: room.p2Char
+                p2Char: room.p2Char,
+                p1Cosmetic: room.p1Cosmetic || null,
+                p2Cosmetic: room.p2Cosmetic || null
             });
         }
     });
