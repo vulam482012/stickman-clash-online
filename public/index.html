@@ -454,27 +454,36 @@
             border-color: rgba(100, 116, 139, 0.45);
         }
 
+        .skill-slot.on-cd > span {
+            opacity: 0.16;
+            transition: opacity 0.1s ease;
+        }
+
         .skill-cd-curtain {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 0;
             height: 0%;
-            background: rgba(2, 6, 23, 0.78);
+            background: rgba(2, 6, 23, 0.82);
             pointer-events: none;
+            z-index: 1;
         }
 
         .skill-cd-sec {
             position: absolute;
             inset: 0;
+            z-index: 2;
             display: none;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 800;
+            letter-spacing: 0.02em;
             color: #fde047;
-            text-shadow: 0 1px 6px #000;
-            background: rgba(2, 6, 23, 0.35);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+            background: rgba(2, 6, 23, 0.58);
+            backdrop-filter: blur(1px);
             pointer-events: none;
         }
 
@@ -589,12 +598,12 @@
             </div>
         </div>
 
-        <!-- Thanh công cụ gọn trong chế độ Mobile Toàn Màn Hình -->
-        <div id="mobileTopBar" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-            <button type="button" id="mobBtnPause" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-500/45 text-[10px] font-bold text-slate-100">⏸ Tạm dừng</button>
-            <button type="button" id="mobBtnRoster" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-500/45 text-[10px] font-bold text-slate-100">🥷 Tướng</button>
-            <button type="button" id="mobBtnHelp" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-amber-400/45 text-[10px] font-bold text-amber-200">❓</button>
-            <button type="button" id="mobBtnExitTouch" class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-400/45 text-[10px] font-bold text-cyan-200">📱 Tắt Touch</button>
+        <!-- Thanh công cụ gọn trong chế độ Mobile Toàn Màn Hình (đặt dưới timer HUD, không che HP/Timer) -->
+        <div id="mobileTopBar" class="hidden absolute top-[80px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1">
+            <button type="button" id="mobBtnPause" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-slate-500/45 text-[10px] font-bold text-slate-100 leading-tight">⏸ Dừng</button>
+            <button type="button" id="mobBtnRoster" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-slate-500/45 text-[10px] font-bold text-slate-100 leading-tight">🥷 Tướng</button>
+            <button type="button" id="mobBtnHelp" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-amber-400/45 text-[10px] font-bold text-amber-200 leading-tight">❓</button>
+            <button type="button" id="mobBtnExitTouch" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 leading-tight">📱 Tắt</button>
         </div>
 
         <!-- Nhắc xoay ngang máy gọn nhẹ khi cầm dọc -->
@@ -2836,6 +2845,7 @@
                 this.titanHammerScale = 1;
                 this.superSeq = null;
                 this.exSeq = null;
+                this.recentCastRefund = null;
 
                 this.afterimages = [];
                 this.weaponTrail = [];
@@ -2854,6 +2864,24 @@
                 }
                 const dur = customDur !== null ? customDur : (this.maxCooldowns[key] || 1.2);
                 this.cooldowns[key] = dur;
+            }
+
+            /** Hoàn lại khí và hồi chiêu của đòn lẻ vừa bấm nếu phím thứ 2 của tổ hợp tới trong ~160ms. */
+            tryApplyRecentCastRefund(requiredEnergy, allowedTypes) {
+                const ref = this.recentCastRefund;
+                if (!ref) return false;
+                if (performance.now() - ref.ts > 160) {
+                    this.recentCastRefund = null;
+                    return false;
+                }
+                if (allowedTypes && !allowedTypes.includes(ref.attackType)) return false;
+                if (this.energy + ref.energy < requiredEnergy) return false;
+                this.energy = Math.min(this.maxEnergy, this.energy + ref.energy);
+                if (ref.cdKey && this.cooldowns[ref.cdKey] !== undefined) {
+                    this.cooldowns[ref.cdKey] = 0;
+                }
+                this.recentCastRefund = null;
+                return true;
             }
 
             static getComboScale(hitCount) {
@@ -2954,6 +2982,7 @@
                     game.sound.play(cid === 'lightning' || cid === 'shadow' ? 'slash' : 'whoosh');
                 } else if (type === 'heavy') {
                     this.setCd('heavy', game);
+                    this.recentCastRefund = { energy: 0, cdKey: 'heavy', ts: performance.now(), attackType: 'heavy' };
                     this.comboStep = 0;
                     if (!this.onGround) {
                         this.attackData = {
@@ -2991,6 +3020,7 @@
                 } else if (type === 'airLaunch') {
                     // W + Đánh Mạnh: Thăng Long Trảm — Hất tung cực cao mở Air Combo
                     this.setCd('heavy', game);
+                    this.recentCastRefund = { energy: 0, cdKey: 'heavy', ts: performance.now(), attackType: 'airLaunch' };
                     this.comboStep = 0;
                     this.attackData = {
                         name: 'airLaunch', damage: Math.round(14 * m), energyGain: 15,
@@ -3008,6 +3038,7 @@
                 } else if (type === 'guardCrush') {
                     // S + Đánh Mạnh: Địa Phá — Đập nát sàn, phá tan khiên đỡ & gây choáng nhẹ
                     this.setCd('heavy', game);
+                    this.recentCastRefund = { energy: 0, cdKey: 'heavy', ts: performance.now(), attackType: 'guardCrush' };
                     this.comboStep = 0;
                     this.attackData = {
                         name: 'guardCrush', damage: Math.round(15 * m), energyGain: 14,
@@ -3051,6 +3082,7 @@
                     } else if (this.energy >= skill1Cost && this.getCd('skill1') <= 0) {
                         this.energy -= skill1Cost;
                         this.setCd('skill1', game);
+                        this.recentCastRefund = { energy: skill1Cost, cdKey: 'skill1', ts: performance.now(), attackType: type };
                         this.attackData = {
                             name: 'projectile', damage: 0, energyGain: 0,
                             startup: 0.10, active: 0.08, recovery: 0.20,
@@ -3093,6 +3125,7 @@
                 }
                 this.energy -= 40;
                 this.setCd('skill2', game);
+                this.recentCastRefund = { energy: 40, cdKey: 'skill2', ts: performance.now(), attackType: 'skill2' };
                 this.isGuarding = false;
                 const cid = this.char.id;
                 const dir = opponent ? (opponent.x >= this.x ? 1 : -1) : this.facing;
@@ -3243,6 +3276,7 @@
                     game.spawnFloatingText(this.x, this.y - 120, `⏳ K+U ${this.getCd('burstRush').toFixed(1)}s`, '#94a3b8', 0.78);
                     return false;
                 }
+                this.tryApplyRecentCastRefund(30, ['heavy', 'airLaunch', 'guardCrush', 'skill1', 'special']);
                 if (this.energy < 30) {
                     game.spawnFloatingText(this.x, this.y - 120, 'CẦN 30 KHÍ', '#fbbf24', 0.82);
                     return false;
@@ -3398,6 +3432,7 @@
                     return false;
                 }
                 const cost = 50;
+                this.tryApplyRecentCastRefund(cost, ['skill1', 'special', 'skill2', 'heavy', 'airLaunch', 'guardCrush']);
                 if (this.energy < cost) {
                     game.spawnFloatingText(this.x, this.y - 120, `CẦN ${cost} KHÍ`, '#fbbf24', 0.84);
                     return false;
@@ -5249,7 +5284,9 @@
                     this.stateTimer -= dt;
                     if (this.afterimages.length >= 6) this.afterimages.shift();
                     this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.58 });
-                    if (this.stateTimer <= 0) {
+                    if (wantExFusion && this.recentCastRefund && (performance.now() - this.recentCastRefund.ts <= 160) && this.performExFusion(opponent, game)) {
+                        this.stateTimer = 0;
+                    } else if (this.stateTimer <= 0) {
                         this.state = this.onGround ? 'idle' : 'jump';
                         this.vx *= 0.45;
                     }
@@ -5257,9 +5294,9 @@
                     const a = this.attackData;
                     this.attackElapsed += dt;
 
-                    // Hủy đòn sớm trong giai đoạn lấy đà (<0.12s) để ra tổ hợp 2 phím EX mượt mà
+                    // Hủy đòn sớm trong giai đoạn lấy đà (<0.14s) để ra tổ hợp 2 phím EX mượt mà
                     let canceledAttack = false;
-                    if (this.attackElapsed < 0.12 && !this.attackHitApplied && a.name !== 'superBeam') {
+                    if (this.attackElapsed < 0.14 && !this.attackHitApplied && a.name !== 'superBeam') {
                         if (wantExFusion) {
                             this.cooldowns.heavy = 0;
                             if (this.performExFusion(opponent, game)) {
