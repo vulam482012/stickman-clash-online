@@ -646,6 +646,9 @@
                     <span>EX</span><span class="text-[9px] text-fuchsia-200">Tổ hợp</span>
                     <span class="mob-cd-overlay"></span><span class="mob-cd-text"></span>
                 </button>
+                <button type="button" id="mobBtnKiCharge" class="mob-arc-btn border-yellow-400/80 bg-amber-500/40 text-xs" data-mact="kiCharge" style="right:202px; bottom:74px; width:50px; height:50px;">
+                    <span>⚡</span><span class="text-[9px] text-yellow-200">Gồng</span>
+                </button>
                 <button type="button" id="mobBtnUlt" class="mob-arc-btn border-yellow-300/80 bg-yellow-500/35 text-xs" data-mact="ult" style="right:12px; bottom:86px; width:58px; height:58px;">
                     <span>⚡</span><span class="text-[11px]">ULT</span>
                     <span class="mob-cd-overlay"></span><span class="mob-cd-text"></span>
@@ -821,12 +824,12 @@
                 <!-- Tóm tắt phím ngắn gọn cho 2 người -->
                 <div id="keySummarySection" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-left mb-2.5 text-[10.5px]">
                     <div class="rounded-xl px-2.5 py-1.5 bg-slate-950/65 border border-rose-500/25 flex items-center justify-between gap-2">
-                        <span class="font-bold text-rose-300 shrink-0">P1:</span>
-                        <span class="text-slate-200"><b class="text-amber-200">WASD</b> Đi/Đỡ • <b class="text-rose-300">Z</b> Combo • <b class="text-rose-300">X</b> Mạnh • <b class="text-yellow-300">C</b> Chiêu/Ult</span>
+                        <span class="font-bold text-rose-300 shrink-0">P1 / Pro:</span>
+                        <span class="text-slate-200"><b class="text-amber-200">WASD</b> • <b class="text-rose-300">Z/X/C</b> (2P) • <b class="text-yellow-300">V</b> (2P) / <b class="text-yellow-300">Q</b> (Pro) Gồng Khí</span>
                     </div>
                     <div class="rounded-xl px-2.5 py-1.5 bg-slate-950/65 border border-cyan-500/25 flex items-center justify-between gap-2">
-                        <span class="font-bold text-cyan-300 shrink-0">P2:</span>
-                        <span class="text-slate-200"><b class="text-cyan-200">↑←↓→</b> Đi/Đỡ • <b class="text-cyan-300">J</b> Combo • <b class="text-cyan-300">K</b> Mạnh • <b class="text-yellow-300">L</b> Chiêu/Ult</span>
+                        <span class="font-bold text-cyan-300 shrink-0">P2 / Tổ hợp:</span>
+                        <span class="text-slate-200"><b class="text-cyan-200">↑←↓→</b> • <b class="text-cyan-300">J/K/L</b> • <b class="text-yellow-300">M</b> Gồng • <b class="text-fuchsia-300">K+U / U+I</b></span>
                     </div>
                 </div>
 
@@ -891,6 +894,8 @@
                     <span class="keycap" data-key="KeyZ">Z</span>
                     <span class="keycap" data-key="KeyX">X</span>
                     <span class="keycap" data-key="KeyC">C</span>
+                    <span class="keycap" data-key="KeyV">V</span>
+                    <span class="keycap" data-key="KeyQ">Q</span>
                 </div>
             </div>
             <div class="rounded-2xl bg-slate-900/75 border border-cyan-500/25 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -904,6 +909,7 @@
                     <span class="keycap" data-key="KeyJ">J</span>
                     <span class="keycap" data-key="KeyK">K</span>
                     <span class="keycap" data-key="KeyL">L</span>
+                    <span class="keycap" data-key="KeyM">M</span>
                 </div>
             </div>
         </div>
@@ -1219,73 +1225,93 @@
         // ============================================================
         const SKILL_DEFS = {
             fire: {
-                cd: { heavy: 1.45, dash: 1.2, skill1: 4.0, skill2: 7.0, skill3: 10.5, burstRush: 8.0, exFusion: 11.5, ult: 18.0 },
+                cd: { heavy: 1.45, dash: 1.2, skill1: 4.0, skill2: 7.0, skill3: 10.5, burstRush: 6.5, exFusion: 11.0, ult: 18.0 },
                 skill3Name: 'Viêm Giáp Bùng Nổ',
                 airVarName: 'Hỏa Vũ Trụ Thiên',
                 guardVarName: 'Địa Hỏa Phun Trào',
+                burstName: 'Bộc Phá Hỏa Đạp',
+                exName: 'Phượng Hoàng Lửa',
                 runeShape: 'hex'
             },
             lightning: {
-                cd: { heavy: 1.25, dash: 1.0, skill1: 3.6, skill2: 6.2, skill3: 9.2, burstRush: 7.0, exFusion: 10.5, ult: 16.5 },
+                cd: { heavy: 1.25, dash: 1.0, skill1: 3.6, skill2: 6.2, skill3: 9.2, burstRush: 6.0, exFusion: 10.0, ult: 16.5 },
                 skill3Name: 'Tàn Ảnh Phân Thân',
                 airVarName: 'Lôi Kích Giáng Trần',
                 guardVarName: 'Lồng Điện Từ',
+                burstName: 'Lôi Ấn Dịch Chuyển',
+                exName: 'Tam Giác Lôi Kiếm',
                 runeShape: 'star'
             },
             hammer: {
-                cd: { heavy: 1.75, dash: 1.45, skill1: 4.8, skill2: 8.2, skill3: 11.8, burstRush: 8.8, exFusion: 12.8, ult: 19.5 },
+                cd: { heavy: 1.75, dash: 1.45, skill1: 4.8, skill2: 8.2, skill3: 11.8, burstRush: 7.8, exFusion: 12.0, ult: 19.5 },
                 skill3Name: 'Thiết Giáp Bá Thể',
                 airVarName: 'Thiên Chùy Giáng',
                 guardVarName: 'Nứt Vỡ Mặt Đất',
+                burstName: 'Thiết Sơn Kháo',
+                exName: 'Bão Chùy Phá Địa',
                 runeShape: 'stone'
             },
             ice: {
-                cd: { heavy: 1.45, dash: 1.25, skill1: 4.2, skill2: 7.2, skill3: 10.5, burstRush: 8.0, exFusion: 11.5, ult: 18.0 },
+                cd: { heavy: 1.45, dash: 1.25, skill1: 4.2, skill2: 7.2, skill3: 10.5, burstRush: 6.8, exFusion: 11.0, ult: 18.0 },
                 skill3Name: 'Băng Kính Phản Chiếu',
                 airVarName: 'Bão Tuyết Rơi',
                 guardVarName: 'Hàn Băng Trận',
+                burstName: 'Trượt Băng Áp Sát',
+                exName: 'Mê Cung Gương Băng',
                 runeShape: 'snowflake'
             },
             shadow: {
-                cd: { heavy: 1.25, dash: 1.0, skill1: 3.6, skill2: 6.2, skill3: 9.5, burstRush: 7.0, exFusion: 10.5, ult: 16.5 },
+                cd: { heavy: 1.25, dash: 1.0, skill1: 3.6, skill2: 6.2, skill3: 9.5, burstRush: 6.2, exFusion: 10.2, ult: 16.5 },
                 skill3Name: 'Ẩn Thân Hắc Ảnh',
                 airVarName: 'Huyết Nguyệt Liêm',
                 guardVarName: 'Trói Bóng Đêm',
+                burstName: 'Hoán Đổi Bóng',
+                exName: 'Song Ảnh Đoạt Mệnh',
                 runeShape: 'crescent'
             },
             wind: {
-                cd: { heavy: 1.35, dash: 1.15, skill1: 4.0, skill2: 6.8, skill3: 10.0, burstRush: 7.6, exFusion: 11.2, ult: 17.5 },
+                cd: { heavy: 1.35, dash: 1.15, skill1: 4.0, skill2: 6.8, skill3: 10.0, burstRush: 6.8, exFusion: 10.8, ult: 17.5 },
                 skill3Name: 'Sinh Mệnh Phong Kết',
                 airVarName: 'Diệp Vũ Xoáy',
                 guardVarName: 'Rễ Cổ Thụ',
+                burstName: 'Dây Leo Trói Kéo',
+                exName: 'Bão Lá Vạn Điệp',
                 runeShape: 'petal'
             },
             blood: {
-                cd: { heavy: 1.25, dash: 1.0, skill1: 3.7, skill2: 6.4, skill3: 9.5, burstRush: 7.2, exFusion: 10.8, ult: 17.0 },
+                cd: { heavy: 1.25, dash: 1.0, skill1: 3.7, skill2: 6.4, skill3: 9.5, burstRush: 6.4, exFusion: 10.5, ult: 17.0 },
                 skill3Name: 'Huyết Tế Cuồng Nộ',
                 airVarName: 'Xích Huyết Trảm',
                 guardVarName: 'Vòng Máu Cắt Ngang',
+                burstName: 'Rút Kiếm Thuấn Bộ',
+                exName: 'Huyết Ngục Cư Hợp',
                 runeShape: 'crescent'
             },
             light: {
-                cd: { heavy: 1.45, dash: 1.25, skill1: 4.2, skill2: 7.2, skill3: 10.5, burstRush: 8.0, exFusion: 11.5, ult: 18.0 },
+                cd: { heavy: 1.45, dash: 1.25, skill1: 4.2, skill2: 7.2, skill3: 10.5, burstRush: 7.0, exFusion: 11.2, ult: 18.0 },
                 skill3Name: 'Thánh Thuẫn Ban Phước',
                 airVarName: 'Quang Tiễn Trời Rơi',
                 guardVarName: 'Trận Pháp Thanh Tẩy',
+                burstName: 'Thiên Giáng Xung Kích',
+                exName: 'Thánh Kiếm Định Thân',
                 runeShape: 'star'
             },
             void: {
-                cd: { heavy: 1.30, dash: 1.05, skill1: 3.8, skill2: 6.5, skill3: 9.8, burstRush: 7.4, exFusion: 11.0, ult: 17.5 },
+                cd: { heavy: 1.30, dash: 1.05, skill1: 3.8, skill2: 6.5, skill3: 9.8, burstRush: 6.6, exFusion: 10.8, ult: 17.5 },
                 skill3Name: 'Cổng Không Gian',
                 airVarName: 'Thiên Thạch Hư Vô',
                 guardVarName: 'Vết Nứt Trọng Lực',
+                burstName: 'Cổng Không Gian Đột Kích',
+                exName: 'Trọng Lực Đảo Ngược',
                 runeShape: 'void'
             },
             mecha: {
-                cd: { heavy: 1.70, dash: 1.40, skill1: 4.6, skill2: 8.0, skill3: 11.5, burstRush: 8.5, exFusion: 12.5, ult: 19.0 },
+                cd: { heavy: 1.70, dash: 1.40, skill1: 4.6, skill2: 8.0, skill3: 11.5, burstRush: 7.5, exFusion: 12.0, ult: 19.0 },
                 skill3Name: 'Drone Hỗ Trợ',
                 airVarName: 'Không Kích Tên Lửa',
                 guardVarName: 'Xung Điện EMP',
+                burstName: 'Phản Lực Lùi Bắn',
+                exName: 'Khóa Mục Tiêu Vệ Tinh',
                 runeShape: 'circuit'
             }
         };
@@ -1437,6 +1463,23 @@
                     // Tránh ngắt vòng lặp game nếu WebAudio bận
                 }
             }
+
+            playKiChargePulse(chargeTime = 0) {
+                if (!this.enabled || typeof Tone === 'undefined') return;
+                if (!this.ready) this.unlock();
+                if (!this.ready || this.activeVoices >= this.maxPolyphony) return;
+                this.activeVoices++;
+                setTimeout(() => { this.activeVoices = Math.max(0, this.activeVoices - 1); }, 150);
+                try {
+                    const notes = ['C3', 'D3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4'];
+                    const idx = Math.min(notes.length - 1, Math.floor(chargeTime * 3.8));
+                    const now = Tone.now();
+                    this.synths.beam.triggerAttackRelease(notes[idx], '16n', now);
+                    if (chargeTime > 0.6) {
+                        this.synths.whoosh.triggerAttackRelease('32n', now);
+                    }
+                } catch (err) {}
+            }
         }
 
         // ============================================================
@@ -1464,6 +1507,7 @@
 
                 this.gameCodes = new Set([
                     'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyX', 'KeyC',
+                    'KeyQ', 'KeyV', 'KeyM',
                     'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
                     'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyI', 'KeyO', 'KeyE', 'KeyH', 'KeyR',
                     'ShiftLeft', 'ShiftRight', 'Space'
@@ -1476,6 +1520,7 @@
                 };
 
                 this.buffers = { p1: {}, p2: {} };
+                this.mobileKiChargeHeld = false;
                 this.proMode = false;
                 this.onlineCombined = false;
                 this.onlineRole = 'p1';
@@ -1594,12 +1639,19 @@
                         activePtrs.add(e.pointerId);
                         btn.classList.add('is-down');
                         try { btn.setPointerCapture(e.pointerId); } catch {}
-                        this.triggerMobileAction(act);
+                        if (act === 'kiCharge') {
+                            this.mobileKiChargeHeld = true;
+                        } else {
+                            this.triggerMobileAction(act);
+                        }
                     });
                     const onEnd = (e) => {
                         if (!activePtrs.has(e.pointerId)) return;
                         activePtrs.delete(e.pointerId);
-                        if (activePtrs.size === 0) btn.classList.remove('is-down');
+                        if (activePtrs.size === 0) {
+                            btn.classList.remove('is-down');
+                            if (act === 'kiCharge') this.mobileKiChargeHeld = false;
+                        }
                     };
                     btn.addEventListener('pointerup', onEnd);
                     btn.addEventListener('pointercancel', onEnd);
@@ -1761,13 +1813,21 @@
                     } else if (code === b.down) {
                         this.buffers[pid].downTap = { val: true, ts: now };
                     } else if (code === b.light) {
-                        this.buffers[pid].light = { val: true, ts: now };
+                        if (this.isChordWith(b.heavy, now)) {
+                            delete this.buffers[pid].heavy;
+                            this.buffers[pid].burstRush = { val: true, ts: now };
+                        } else {
+                            this.buffers[pid].light = { val: true, ts: now };
+                        }
                     } else if (code === b.heavy) {
                         if (this.isChordWith(b.special, now)) {
                             delete this.buffers[pid].special;
                             delete this.buffers[pid].skill1Air;
                             delete this.buffers[pid].skill3OrGuard;
                             this.buffers[pid].exFusion = { val: true, ts: now };
+                        } else if (this.isChordWith(b.light, now)) {
+                            delete this.buffers[pid].light;
+                            this.buffers[pid].burstRush = { val: true, ts: now };
                         } else {
                             this.buffers[pid].heavy = { val: true, ts: now };
                         }
@@ -1874,6 +1934,14 @@
                 return this.held.has(this.bindings[pid].down);
             }
 
+            isKiChargeHeld(pid) {
+                if (this.proMode) {
+                    return this.mobileKiChargeHeld || this.held.has('KeyQ') || this.held.has('KeyV');
+                }
+                if (pid === 'p1') return this.mobileKiChargeHeld || this.held.has('KeyV');
+                return this.held.has('KeyM');
+            }
+
             consumeAction(pid, actionName) {
                 return this._consumeSingle(pid, actionName);
             }
@@ -1896,6 +1964,7 @@
             resetAll() {
                 this.held.forEach(code => this.updateKeycapVisual(code, false));
                 this.held.clear();
+                this.mobileKiChargeHeld = false;
                 this.lastPressTs.clear();
                 this.joy = { moveX: 0, up: false, down: false };
                 this.socd.p1 = 0;
@@ -1926,7 +1995,7 @@
                 return c;
             }
 
-            constructor(x, y, vx, vy, color, size, life, gravity = 460) {
+            constructor(x, y, vx, vy, color, size, life, gravity = 460, kind = 'glow') {
                 this.x = x;
                 this.y = y;
                 this.vx = vx;
@@ -1936,18 +2005,44 @@
                 this.life = life;
                 this.maxLife = life;
                 this.gravity = gravity;
+                this.kind = kind; // 'glow' | 'spark'
             }
 
             update(dt) {
                 this.x += this.vx * dt;
                 this.y += this.vy * dt;
                 this.vy += this.gravity * dt;
-                this.vx *= Math.pow(0.25, dt);
+                this.vx *= Math.pow(this.kind === 'spark' ? 0.35 : 0.25, dt);
                 this.life -= dt;
             }
 
             draw(ctx) {
                 const a = Math.max(0, this.life / this.maxLife);
+                if (this.kind === 'spark') {
+                    const spd = Math.hypot(this.vx, this.vy);
+                    if (spd > 15) {
+                        const nx = this.vx / spd;
+                        const ny = this.vy / spd;
+                        const len = Math.min(34, Math.max(6, spd * 0.045 * a + this.size * 1.4));
+                        ctx.save();
+                        ctx.globalAlpha = a;
+                        ctx.strokeStyle = this.color;
+                        ctx.lineWidth = Math.max(1.5, this.size * 0.48 * a);
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(this.x - nx * len, this.y - ny * len);
+                        ctx.lineTo(this.x + nx * len * 0.35, this.y + ny * len * 0.35);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = Math.max(1, this.size * 0.22 * a);
+                        ctx.beginPath();
+                        ctx.moveTo(this.x - nx * len * 0.45, this.y - ny * len * 0.45);
+                        ctx.lineTo(this.x + nx * len * 0.35, this.y + ny * len * 0.35);
+                        ctx.stroke();
+                        ctx.restore();
+                        return;
+                    }
+                }
                 const r = Math.max(2, this.size * a * 2.2);
                 ctx.globalAlpha = a;
                 ctx.drawImage(Particle.getSprite(this.color), this.x - r, this.y - r, r * 2, r * 2);
@@ -1996,6 +2091,7 @@
                 this.empApplied = false;
                 this.healOwner = healOwner;
                 this.spin = 0;
+                this.age = 0;
                 this.alive = true;
                 this.trail = [];
             }
@@ -2010,6 +2106,7 @@
             }
 
             update(dt) {
+                this.age += dt;
                 this.trail.push({ x: this.x, y: this.y });
                 if (this.trail.length > 8) this.trail.shift();
 
@@ -2022,13 +2119,20 @@
                     this.alive = false;
                 }
 
+                if (this.type === 'phoenix') {
+                    this.vy = Math.sin(this.age * 10) * 330;
+                } else if (this.type === 'boulder') {
+                    this.vy += 1250 * dt;
+                    if (this.y >= GROUND_Y - 16) this.alive = false;
+                }
+
                 this.x += this.vx * dt;
                 this.y += this.vy * dt;
                 this.spin += dt * 16;
                 this.life -= dt;
                 if (this.hitCooldown > 0) this.hitCooldown -= dt;
 
-                if (this.life <= 0 || this.x < -120 || this.x > WORLD_W + 120 || this.y < -120 || this.y > WORLD_H + 120) {
+                if (this.life <= 0 || this.x < -120 || this.x > WORLD_W + 120 || this.y < -160 || this.y > WORLD_H + 120) {
                     this.alive = false;
                 }
             }
@@ -2420,6 +2524,158 @@
                     ctx.beginPath();
                     ctx.arc(this.x, this.y, rad * 0.76, 0, Math.PI * 2);
                     ctx.stroke();
+                } else if (this.type === 'phoenix') {
+                    const ang = Math.atan2(this.vy, this.vx);
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(ang);
+                    const wing = Math.sin(this.spin * 1.4) * 18;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(36, 0);
+                    ctx.lineTo(-10, -24 + wing);
+                    ctx.lineTo(-34, 0);
+                    ctx.lineTo(-10, 24 - wing);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.moveTo(26, 0);
+                    ctx.lineTo(-6, -11 + wing * 0.5);
+                    ctx.lineTo(-22, 0);
+                    ctx.lineTo(-6, 11 - wing * 0.5);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'fireCarpet') {
+                    const a = Math.min(1, this.life * 1.5);
+                    ctx.globalAlpha = a * 0.85;
+                    ctx.fillStyle = '#ea580c';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, GROUND_Y + 2, this.w * 0.5, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fde047';
+                    for (let k = -2; k <= 2; k++) {
+                        const fx = this.x + k * 24;
+                        const fh = 16 + Math.abs(Math.sin(this.spin + k * 1.7)) * 22;
+                        ctx.beginPath();
+                        ctx.moveTo(fx - 7, GROUND_Y + 2);
+                        ctx.lineTo(fx, GROUND_Y - fh);
+                        ctx.lineTo(fx + 7, GROUND_Y + 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                } else if (this.type === 'thunderMark') {
+                    const ang = Math.atan2(this.vy, this.vx);
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(ang);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(-22, 0);
+                    ctx.lineTo(24, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(30, 0);
+                    ctx.lineTo(10, -8);
+                    ctx.lineTo(10, 8);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'triSword') {
+                    const a = Math.min(1, this.life * 2);
+                    ctx.globalAlpha = a;
+                    ctx.translate(this.x, this.y);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -34);
+                    ctx.lineTo(0, 22);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -16);
+                    ctx.lineTo(10, -16);
+                    ctx.stroke();
+                } else if (this.type === 'boulder') {
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.spin * 0.6);
+                    ctx.fillStyle = '#78350f';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-20, -14);
+                    ctx.lineTo(4, -22);
+                    ctx.lineTo(22, -6);
+                    ctx.lineTo(16, 18);
+                    ctx.lineTo(-14, 20);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (this.type === 'iceTrail') {
+                    const a = Math.min(1, this.life * 1.4);
+                    ctx.globalAlpha = a * 0.8;
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, GROUND_Y + 2, this.w * 0.5, 9, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (this.type === 'shadowDecoy') {
+                    const a = Math.min(1, this.life * 1.5);
+                    ctx.globalAlpha = a * 0.78;
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y - 36, 11, 0, Math.PI * 2);
+                    ctx.moveTo(this.x, this.y - 25);
+                    ctx.lineTo(this.x, this.y + 12);
+                    ctx.moveTo(this.x - 16, this.y - 10);
+                    ctx.lineTo(this.x + 16, this.y - 10);
+                    ctx.stroke();
+                } else if (this.type === 'vineHook') {
+                    const ox = this.owner ? this.owner.x : this.x;
+                    const oy = this.owner ? (this.owner.y - 62) : this.y;
+                    ctx.strokeStyle = '#22c55e';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(ox, oy);
+                    ctx.quadraticCurveTo((ox + this.x) / 2, oy + Math.sin(this.spin) * 18, this.x, this.y);
+                    ctx.stroke();
+                    ctx.fillStyle = '#bbf7d0';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'leafBlade') {
+                    const ang = Math.atan2(this.vy, this.vx);
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(ang);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(18, 0);
+                    ctx.quadraticCurveTo(0, -10, -16, 0);
+                    ctx.quadraticCurveTo(0, 10, 18, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (this.type === 'plasmaMine') {
+                    const pulse = 1 + Math.sin(this.spin * 1.8) * 0.2;
+                    ctx.translate(this.x, GROUND_Y - 8);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 12, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(0, -5, 4.5 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
                 }
 
                 // Hạt quỹ đạo bao quanh đạn nguyên tố bay trên sân
@@ -2548,6 +2804,12 @@
 
                 this.cooldowns = { heavy: 0, dash: 0, skill1: 0, skill2: 0, skill3: 0, burstRush: 0, exFusion: 0, ult: 0 };
                 this.chargeCd = 0;
+                this.kiChargeTime = 0;
+                this.kiChargeSfxTimer = 0;
+                this.kiRecoverTimer = 0;
+                this.wallBounce = false;
+                this.gravitySuspendTimer = 0;
+                this.slipTimer = 0;
                 this.invulnTimer = 0;
                 this.armorTimer = 0;
                 this.superArmorTimer = 0;
@@ -2573,6 +2835,7 @@
                 this.noHitRecoveryTimer = 0;
                 this.titanHammerScale = 1;
                 this.superSeq = null;
+                this.exSeq = null;
 
                 this.afterimages = [];
                 this.weaponTrail = [];
@@ -2951,60 +3214,181 @@
             }
 
             performBurstRush(opponent, game) {
+                const cid = this.char.id;
+                // Lôi Ảnh: nếu đã phóng Lôi Ấn trên sân thì bấm lại K+U để chớp thẳng tới đó!
+                if (cid === 'lightning') {
+                    const mark = game.projectiles.find(p => p.alive && p.owner === this && p.type === 'thunderMark');
+                    if (mark) {
+                        mark.alive = false;
+                        const oldX = this.x;
+                        const oldY = this.y - 55;
+                        this.x = Math.max(64, Math.min(WORLD_W - 64, mark.x));
+                        this.y = Math.min(GROUND_Y, Math.max(180, mark.y + 55));
+                        this.onGround = this.y >= GROUND_Y;
+                        this.facing = opponent ? (opponent.x >= this.x ? 1 : -1) : this.facing;
+                        this.invulnTimer = 0.22;
+                        this.snapScarf();
+                        game.spawnLightningLine(oldX, oldY, this.x, this.y - 55, this.color, '#ffffff');
+                        game.spawnSlashLine(this.x + this.facing * 30, this.y - 58, 0.05, 190, this.color, '#ffffff');
+                        game.sound.play('thunder');
+                        if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - this.x) < 155 && Math.abs(opponent.y - this.y) < 120) {
+                            opponent.takeHit({ damage: 13, kbX: this.facing * 260, kbY: -220, hitstun: 0.4, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.55, game });
+                        }
+                        game.spawnFloatingText(this.x, this.y - 125, '⚡ LÔI ẤN THUẤN BỘ!', this.accent, 0.95);
+                        return true;
+                    }
+                }
+
                 if (this.getCd('burstRush') > 0) {
-                    game.spawnFloatingText(this.x, this.y - 120, `⏳ ĐỘT KÍCH ${this.getCd('burstRush').toFixed(1)}s`, '#94a3b8', 0.78);
+                    game.spawnFloatingText(this.x, this.y - 120, `⏳ K+U ${this.getCd('burstRush').toFixed(1)}s`, '#94a3b8', 0.78);
                     return false;
                 }
-                if (this.energy < 35) {
-                    game.spawnFloatingText(this.x, this.y - 120, 'CẦN 35 KHÍ', '#fbbf24', 0.82);
+                if (this.energy < 30) {
+                    game.spawnFloatingText(this.x, this.y - 120, 'CẦN 30 KHÍ', '#fbbf24', 0.82);
                     return false;
                 }
-                this.energy -= 35;
+                this.energy -= 30;
                 this.setCd('burstRush', game);
                 this.isGuarding = false;
                 this.attackData = null;
                 const dir = opponent ? (opponent.x >= this.x ? 1 : -1) : this.facing;
                 this.facing = dir;
-                const startX = this.x;
-                const endX = Math.max(64, Math.min(WORLD_W - 64, startX + dir * 245));
+                const label = (this.skillDef && this.skillDef.burstName) ? this.skillDef.burstName.toUpperCase() : 'ĐỘT KÍCH';
 
-                // Chuỗi 4 dư ảnh mượt dọc đường lướt
-                for (let i = 0; i < 4; i++) {
-                    const ax = startX + (endX - startX) * (i / 4);
-                    if (this.afterimages.length >= 6) this.afterimages.shift();
-                    this.afterimages.push({ x: ax, y: this.y, facing: dir, alpha: 0.55 + i * 0.1 });
-                }
-                this.x = endX;
-                this.invulnTimer = 0.25;
-                this.snapScarf();
-
-                game.impactFrameTimer = 0.032;
-                game.camKickX = dir * 16;
-                game.sound.play('slash');
-                game.spawnSlashLine((startX + endX) / 2, this.y - 62, 0.08 * dir, Math.abs(endX - startX) + 60, this.color, '#ffffff');
-                if (this.onGround) game.spawnDust(startX, GROUND_Y, -dir, 6);
-
-                // Đặt 2 dấu ấn nổ chậm phía sau đường lướt
-                [0.42, 0.72].forEach((ratio, idx) => {
-                    const ex = startX + (endX - startX) * ratio;
-                    game.spawnDelayedExplosion({
-                        owner: this, x: ex, y: this.y - 58, r: 78,
-                        color: this.color, accent: this.accent,
-                        dir, damage: 7, timer: 0.32 + idx * 0.16
-                    });
-                });
-
-                if (opponent && opponent.state !== 'ko') {
-                    const minX = Math.min(startX, endX) - 40;
-                    const maxX = Math.max(startX, endX) + 40;
-                    if (opponent.x >= minX && opponent.x <= maxX && Math.abs(opponent.y - this.y) < 120) {
-                        opponent.takeHit({
-                            damage: 10, kbX: dir * 180, kbY: -220, hitstun: 0.42,
-                            attacker: this, isHeavy: true, guardBreak: true, game
-                        });
+                if (cid === 'fire') {
+                    // Hỏa Long: Bộc Phá Hỏa Đạp — nhảy dậm nổ lửa phóng lên không trung + vệt cháy
+                    game.spawnDome(this.x, GROUND_Y, 135, this.color, this.accent);
+                    game.spawnGroundRing(this.x, GROUND_Y, this.accent, 110);
+                    game.spawnFloorScar(this.x, 150, '#f97316', 'scorch');
+                    game.spawnBurst(this.x, GROUND_Y - 16, this.accent, 20, 380);
+                    game.sound.play('meteor');
+                    this.vy = -660;
+                    this.vx = dir * 320;
+                    this.onGround = false;
+                    this.state = 'jump';
+                    this.invulnTimer = 0.22;
+                    game.spawnDelayedExplosion({ owner: this, x: this.x, y: GROUND_Y - 24, r: 95, color: this.color, accent: this.accent, dir, damage: 9, timer: 0.32 });
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - this.x) < 145) {
+                        opponent.takeHit({ damage: 11, kbX: dir * 240, kbY: -440, hitstun: 0.4, attacker: this, isHeavy: true, burnDuration: 2.4, isLaunch: true, game });
                     }
+                } else if (cid === 'lightning') {
+                    // Lôi Ảnh: Lôi Ấn Dịch Chuyển — ném phi kiếm sét (bấm lại K+U để chớp tới)
+                    game.sound.play('thunder');
+                    game.projectiles.push(new Projectile({
+                        owner: this, x: this.x + dir * 42, y: this.y - 62,
+                        vx: dir * 880, vy: 0, color: this.color, accent: '#ffffff',
+                        radius: 16, w: 48, h: 24, damage: 9, type: 'thunderMark', life: 1.25, stunDuration: 0.45, kbX: 160
+                    }));
+                } else if (cid === 'hammer') {
+                    // Huyền Thiết: Thiết Sơn Kháo — húc vai siêu giáp hất văng nảy tường
+                    this.superArmorTimer = Math.max(this.superArmorTimer, 0.55);
+                    this.vx = dir * 740;
+                    this.state = 'dash';
+                    this.stateTimer = 0.26;
+                    game.sound.play('earth');
+                    game.spawnShockwave(this.x, this.y - 54, '#fde047', 110);
+                    game.spawnDust(this.x, GROUND_Y, -dir, 8);
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - this.x) < 175 && Math.abs(opponent.y - this.y) < 110) {
+                        opponent.takeHit({ damage: 14, kbX: dir * 780, kbY: -220, hitstun: 0.52, attacker: this, isHeavy: true, guardBreak: true, wallBounce: true, game });
+                    }
+                } else if (cid === 'ice') {
+                    // Băng Phách: Trượt Băng Áp Sát — đóng băng mặt sàn trượt siêu tốc + giảm ma sát địch
+                    this.vx = dir * 780;
+                    this.state = 'dash';
+                    this.stateTimer = 0.24;
+                    this.invulnTimer = 0.22;
+                    game.sound.play('ice');
+                    for (let k = 0; k < 3; k++) {
+                        const ix = Math.max(80, Math.min(WORLD_W - 80, this.x + dir * (k * 95)));
+                        game.spawnFloorScar(ix, 110, '#38bdf8', 'frost');
+                        game.projectiles.push(new Projectile({
+                            owner: this, x: ix, y: GROUND_Y - 12, vx: 0, vy: 0,
+                            color: this.color, accent: '#ffffff', radius: 42, w: 96, h: 28,
+                            damage: 4, type: 'iceTrail', life: 2.6, multiHit: true, slowDuration: 2.0, kbX: 80, liftVy: -60
+                        }));
+                    }
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - this.x) < 165) {
+                        opponent.slipTimer = 2.0;
+                        opponent.takeHit({ damage: 10, kbX: dir * 240, kbY: -180, hitstun: 0.34, attacker: this, slowDuration: 2.2, game });
+                    }
+                } else if (cid === 'shadow') {
+                    // Ám Vũ: Hoán Đổi Bóng — để lại hình nhân bóng tối rồi lướt tàng hình ra sau lưng địch
+                    const decoyX = this.x;
+                    game.projectiles.push(new Projectile({
+                        owner: this, x: decoyX, y: this.y - 54, vx: 0, vy: 0,
+                        color: this.color, accent: this.accent, radius: 28, w: 54, h: 96,
+                        damage: 11, type: 'shadowDecoy', life: 1.3, stunDuration: 0.45, kbX: 220
+                    }));
+                    this.stealthTimer = Math.max(this.stealthTimer, 1.15);
+                    this.invulnTimer = 0.26;
+                    if (opponent) {
+                        this.x = Math.max(64, Math.min(WORLD_W - 64, opponent.x + (opponent.x >= this.x ? 82 : -82)));
+                        this.facing = opponent.x >= this.x ? 1 : -1;
+                    } else {
+                        this.x = Math.max(64, Math.min(WORLD_W - 64, this.x + dir * 220));
+                    }
+                    this.snapScarf();
+                    game.sound.play('slash');
+                    game.spawnBurst(decoyX, this.y - 55, this.color, 14, 280);
+                } else if (cid === 'wind') {
+                    // Mộc Phong: Dây Leo Trói Kéo — phóng roi dây leo móc trúng kéo giật lại trước mặt
+                    game.sound.play('wind');
+                    game.projectiles.push(new Projectile({
+                        owner: this, x: this.x + dir * 44, y: this.y - 62,
+                        vx: dir * 920, vy: 0, color: this.color, accent: this.accent,
+                        radius: 20, w: 46, h: 36, damage: 10, type: 'vineHook', life: 0.55, kbX: -320, liftVy: -310, isLaunch: true
+                    }));
+                } else if (cid === 'blood') {
+                    // Huyết Kiếm: Rút Kiếm Thuấn Bộ — gồng 0.15s cư hợp rồi cắt xuyên, nổ trễ 0.35s
+                    this.invulnTimer = 0.28;
+                    this.exSeq = { type: 'iaido', timer: 0.15, dir };
+                    game.sound.play('slash');
+                    game.spawnCastTelegraph(this, 0.15);
+                } else if (cid === 'light') {
+                    // Thánh Quang: Thiên Giáng Xung Kích — phóng thương vàng cắm xuống đất đẩy lùi & làm chậm
+                    const tx = Math.max(80, Math.min(WORLD_W - 80, this.x + dir * 135));
+                    game.spawnPillar(tx, 240, '#fde047', '#ffffff', 'light');
+                    game.spawnDome(tx, GROUND_Y, 155, '#fde047', '#ffffff');
+                    game.spawnGroundRing(tx, GROUND_Y, '#ffffff', 145);
+                    game.sound.play('parry');
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - tx) < 165) {
+                        opponent.takeHit({ damage: 12, kbX: Math.sign(opponent.x - tx || dir) * 420, kbY: -260, hitstun: 0.42, attacker: this, isHeavy: true, slowDuration: 1.8, stunDuration: 0.35, game });
+                    }
+                } else if (cid === 'void') {
+                    // Hư Không: Cổng Không Gian Đột Kích — mở cổng 1 trước mặt, rơi từ cổng 2 trên đầu địch
+                    const p1x = Math.max(70, Math.min(WORLD_W - 70, this.x + dir * 48));
+                    const p2x = opponent ? opponent.x : Math.max(70, Math.min(WORLD_W - 70, this.x + dir * 240));
+                    game.spawnBlackHole(p1x, this.y - 54, 64, '#030014', this.accent);
+                    game.spawnBlackHole(p2x, GROUND_Y - 245, 76, '#030014', this.color);
+                    this.x = p2x;
+                    this.y = GROUND_Y - 220;
+                    this.onGround = false;
+                    this.vy = 980;
+                    this.invulnTimer = 0.25;
+                    this.snapScarf();
+                    game.sound.play('special');
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - p2x) < 115) {
+                        opponent.takeHit({ damage: 13, kbX: dir * 240, kbY: 260, hitstun: 0.42, attacker: this, isHeavy: true, guardBreak: true, game });
+                    }
+                } else if (cid === 'mecha') {
+                    // Cơ Giáp: Phản Lực Lùi Bắn — bật phản lực lùi né đòn + rải 3 mìn plasma nổ chậm
+                    this.vx = -dir * 680;
+                    this.vy = -240;
+                    this.onGround = false;
+                    this.invulnTimer = 0.22;
+                    game.sound.play('dash');
+                    game.spawnBurst(this.x + dir * 20, this.y - 50, '#38bdf8', 16, 320);
+                    [-40, 20, 80].forEach((ox, idx) => {
+                        const mx = Math.max(70, Math.min(WORLD_W - 70, this.x + dir * ox));
+                        game.projectiles.push(new Projectile({
+                            owner: this, x: mx, y: GROUND_Y - 10, vx: 0, vy: 0,
+                            color: this.color, accent: this.accent, radius: 18, w: 36, h: 24,
+                            damage: 7, type: 'plasmaMine', life: 2.2 - idx * 0.2, burnDuration: 1.4, stunDuration: 0.35, kbX: 220
+                        }));
+                    });
                 }
-                game.spawnFloatingText(this.x, this.y - 122, '⚡ ĐỘT KÍCH LIÊN HOÀN!', this.accent, 0.95);
+
+                game.spawnFloatingText(this.x, this.y - 122, `⚡ ${label}!`, this.accent, 0.95);
                 return true;
             }
 
@@ -3013,7 +3397,7 @@
                     game.spawnFloatingText(this.x, this.y - 120, `⏳ EX ${this.getCd('exFusion').toFixed(1)}s`, '#94a3b8', 0.78);
                     return false;
                 }
-                const cost = game.mode === '2p' ? 45 : 55;
+                const cost = 50;
                 if (this.energy < cost) {
                     game.spawnFloatingText(this.x, this.y - 120, `CẦN ${cost} KHÍ`, '#fbbf24', 0.84);
                     return false;
@@ -3025,131 +3409,266 @@
                 const cid = this.char.id;
                 const dir = opponent ? (opponent.x >= this.x ? 1 : -1) : this.facing;
                 this.facing = dir;
-                this.invulnTimer = 0.32;
+                this.invulnTimer = 0.34;
+                const exLabel = (this.skillDef && this.skillDef.exName) ? this.skillDef.exName.toUpperCase() : 'TUYỆT KỸ EX';
 
-                game.impactFrameTimer = 0.04;
-                game.superFlashTimer = 0.24;
-                game.camKickX = dir * 22;
+                game.impactFrameTimer = 0.045;
+                game.superFlashTimer = 0.26;
+                game.cameraZoom = 1.11;
+                game.cameraFocusX = opponent ? (this.x + opponent.x) / 2 : this.x;
+                game.cameraFocusY = GROUND_Y - 110;
+                game.camKickX = dir * 24;
                 game.shake = 16;
                 game.sound.play('super');
-                game.spawnGroundRune(this.x, GROUND_Y, this.color, this.accent, this.skillDef.runeShape, 105);
+                game.spawnGroundRune(this.x, GROUND_Y, this.color, this.accent, this.skillDef.runeShape, 108);
+                game.spawnGroundRing(this.x, GROUND_Y, this.accent, 130);
                 game.spawnCastTelegraph(this, 0.16);
-                game.spawnShockwave(this.x, this.y - 58, this.color, 155);
-                game.spawnFloatingText(this.x, this.y - 135, '🔥 EX-FUSION!', '#fde047', 1.08);
+                game.spawnFloatingText(this.x, this.y - 135, `🔥 ${exLabel}!`, '#fde047', 1.08);
 
                 if (cid === 'fire') {
-                    game.spawnDome(this.x, GROUND_Y, 170, this.color, this.accent);
-                    game.spawnPillar(this.x + dir * 70, 220, this.color, this.accent, 'fire');
-                    [-1, 1].forEach(d => {
-                        game.projectiles.push(new Projectile({
-                            owner: this, x: this.x + d * 40, y: this.y - 68,
-                            vx: d * 780, color: this.color, accent: this.accent,
-                            coreColor: '#fff', radius: 22, damage: 13, type: 'fireball', burnDuration: 3.0
-                        }));
-                    });
-                    if (opponent && Math.abs(opponent.x - this.x) < 175) {
-                        opponent.takeHit({ damage: 14, kbX: dir * 360, kbY: -460, hitstun: 0.45, attacker: this, isHeavy: true, guardBreak: true, burnDuration: 3.0, isLaunch: true, game });
-                    }
-                } else if (cid === 'lightning') {
-                    const tx = opponent ? opponent.x : this.x + dir * 200;
-                    [-90, -30, 30, 90].forEach(ox => {
-                        const bx = Math.max(60, Math.min(WORLD_W - 60, tx + ox));
-                        game.spawnLightningBolt(bx, this.color, '#ffffff');
-                    });
-                    game.spawnDome(tx, GROUND_Y, 145, this.color, this.accent);
-                    game.sound.play('thunder');
-                    if (opponent && Math.abs(opponent.x - tx) < 150) {
-                        opponent.takeHit({ damage: 18, kbX: dir * 280, kbY: -380, hitstun: 0.5, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.85, game });
-                    }
-                } else if (cid === 'hammer') {
-                    game.spawnGroundCrack(this.x + dir * 120, 420, this.accent);
+                    // Phượng Hoàng Lửa: chim lửa bay hình chữ S lướt qua đốt thảm lửa 3s
+                    game.projectiles.push(new Projectile({
+                        owner: this, x: this.x + dir * 48, y: this.y - 72,
+                        vx: dir * 680, vy: 0, color: this.color, accent: '#fef08a',
+                        radius: 28, w: 68, h: 52, damage: 15, type: 'phoenix', life: 1.5, burnDuration: 3.0, kbX: 340, isLaunch: true
+                    }));
                     [1, 2, 3].forEach(step => {
-                        const px = Math.max(70, Math.min(WORLD_W - 70, this.x + dir * step * 95));
-                        game.spawnPillar(px, 165 + step * 35, this.color, this.accent, 'earth');
-                    });
-                    [-1, 1].forEach(d => {
+                        const fx = Math.max(80, Math.min(WORLD_W - 80, this.x + dir * step * 115));
                         game.projectiles.push(new Projectile({
-                            owner: this, x: this.x + d * 55, y: GROUND_Y - 38,
-                            vx: d * 640, color: this.color, accent: this.accent, coreColor: '#fff',
-                            radius: 32, w: 60, h: 84, damage: 13, type: 'seismic', life: 1.15, liftVy: -520, kbX: 340, isLaunch: true
+                            owner: this, x: fx, y: GROUND_Y - 10, vx: 0, vy: 0,
+                            color: '#ea580c', accent: '#fde047', radius: 48, w: 108, h: 28,
+                            damage: 4, type: 'fireCarpet', life: 3.0, multiHit: true, burnDuration: 2.2, kbX: 80, liftVy: -90
                         }));
                     });
+                } else if (cid === 'lightning') {
+                    // Tam Giác Lôi Kiếm: cắm 3 thanh kiếm sét rồi chớp liên hoàn nối 3 cạnh
+                    const cx = opponent ? Math.max(160, Math.min(WORLD_W - 160, opponent.x)) : Math.max(160, Math.min(WORLD_W - 160, this.x + dir * 200));
+                    const pts = [
+                        { x: cx - 115, y: GROUND_Y - 22 },
+                        { x: cx + 115, y: GROUND_Y - 22 },
+                        { x: cx, y: GROUND_Y - 195 }
+                    ];
+                    pts.forEach(pt => {
+                        game.projectiles.push(new Projectile({
+                            owner: this, x: pt.x, y: pt.y, vx: 0, vy: 0,
+                            color: this.color, accent: '#ffffff', radius: 18, w: 28, h: 54,
+                            damage: 4, type: 'triSword', life: 0.75, stunDuration: 0.35, kbX: 60
+                        }));
+                    });
+                    this.exSeq = { type: 'triThunder', timer: 0.24, pts, cx };
+                } else if (cid === 'hammer') {
+                    // Bão Chùy Phá Địa: quay Đại Chùy hút nhẹ rồi đập bung 4 tảng đá khổng lồ
+                    this.titanHammerScale = 1.95;
+                    this.exSeq = { type: 'hammerStorm', timer: 0.05, step: 0, dir };
                 } else if (cid === 'ice') {
-                    [1, 2, 3, 4].forEach(step => {
-                        const px = Math.max(70, Math.min(WORLD_W - 70, this.x + dir * step * 75));
-                        game.spawnPillar(px, 150 + step * 24, this.color, '#ffffff', 'ice');
+                    // Mê Cung Gương Băng: dựng 2 gương băng kẹp 2 bên rồi bắn tia phản xạ 3 lần
+                    const tx = opponent ? Math.max(170, Math.min(WORLD_W - 170, opponent.x)) : Math.max(170, Math.min(WORLD_W - 170, this.x + dir * 200));
+                    const lx = tx - 130;
+                    const rx = tx + 130;
+                    [lx, rx].forEach(mx => {
+                        game.projectiles.push(new Projectile({
+                            owner: this, x: mx, y: GROUND_Y - 62, vx: 0, vy: 0,
+                            color: this.color, accent: '#ffffff', radius: 42, w: 34, h: 124,
+                            damage: 5, type: 'iceMirror', life: 1.1, blocksProjectiles: true, slowDuration: 2.0
+                        }));
                     });
-                    game.sound.play('ice');
-                    if (opponent && Math.sign(opponent.x - this.x || dir) === dir && Math.abs(opponent.x - this.x) < 350) {
-                        opponent.takeHit({ damage: 16, kbX: dir * 220, kbY: -360, hitstun: 0.5, attacker: this, isHeavy: true, guardBreak: true, freezeDuration: 1.0, slowDuration: 2.6, game });
-                    }
+                    this.exSeq = { type: 'iceMaze', timer: 0.14, bounce: 0, lx, rx, tx };
                 } else if (cid === 'shadow') {
-                    const tx = opponent ? opponent.x : this.x + dir * 200;
-                    if (this.afterimages.length >= 6) this.afterimages.shift();
-                    this.afterimages.push({ x: this.x, y: this.y, facing: dir, alpha: 0.9 });
-                    this.x = Math.max(70, Math.min(WORLD_W - 70, tx - dir * 65));
-                    this.snapScarf();
-                    game.spawnSlashLine(tx, this.y - 62, 0.72, 220, this.color, '#ffffff');
-                    game.spawnSlashLine(tx, this.y - 62, -0.72, 220, this.accent, '#ffffff');
-                    game.spawnDelayedExplosion({ owner: this, x: tx, y: this.y - 58, r: 105, color: this.color, accent: this.accent, dir, damage: 10, timer: 0.35 });
-                    if (opponent && Math.abs(opponent.x - tx) < 140) {
-                        opponent.takeHit({ damage: 11, kbX: dir * 180, kbY: -320, hitstun: 0.45, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.45, game });
-                    }
+                    // Song Ảnh Đoạt Mệnh: 2 phân thân hắc ảnh hai bên trái-phải cùng lao chém chữ X
+                    const tx = opponent ? Math.max(130, Math.min(WORLD_W - 130, opponent.x)) : Math.max(130, Math.min(WORLD_W - 130, this.x + dir * 180));
+                    this.afterimages.push({ x: tx - 115, y: GROUND_Y, facing: 1, alpha: 0.95 });
+                    this.afterimages.push({ x: tx + 115, y: GROUND_Y, facing: -1, alpha: 0.95 });
+                    this.exSeq = { type: 'shadowCross', timer: 0.16, tx };
                 } else if (cid === 'wind') {
-                    const heal = Math.min(14, this.maxHp - this.hp);
-                    if (heal > 0) {
-                        this.hp += heal;
-                        game.spawnFloatingText(this.x, this.y - 110, `+${heal} HP`, '#4ade80', 1.0);
-                    }
-                    [-1, 1].forEach(d => {
-                        game.projectiles.push(new Projectile({
-                            owner: this, x: this.x + d * 45, y: GROUND_Y - 82,
-                            vx: d * 480, color: this.color, accent: this.accent, coreColor: '#ecfdf5',
-                            radius: 46, w: 72, h: 175, damage: 7, type: 'tornado', life: 1.5, multiHit: true,
-                            liftVy: -440, kbX: 210, isLaunch: true, pullStrength: 250
-                        }));
-                    });
+                    // Bão Lá Vạn Điệp: nhảy lơ lửng tạo vòng 12 phiến lá rồi phóng đồng loạt xoắn ốc
+                    this.vy = -340;
+                    this.onGround = false;
+                    this.state = 'jump';
+                    this.exSeq = { type: 'leafStorm', timer: 0.12, wave: 0, dir };
                 } else if (cid === 'blood') {
-                    const tx = opponent ? opponent.x : this.x + dir * 180;
-                    game.spawnSlashLine(tx, this.y - 64, 0.65, 320, this.color, '#ffffff');
-                    game.spawnSlashLine(tx, this.y - 64, -0.65, 320, this.accent, '#ffffff');
-                    game.spawnDome(tx, GROUND_Y, 155, this.color, this.accent);
-                    if (opponent && Math.abs(opponent.x - this.x) < 320) {
-                        opponent.takeHit({ damage: 18, kbX: dir * 380, kbY: -440, hitstun: 0.48, attacker: this, isHeavy: true, guardBreak: true, isLaunch: true, game });
-                        const heal = Math.min(14, this.maxHp - this.hp);
-                        if (heal > 0) {
-                            this.hp += heal;
-                            game.spawnFloatingText(this.x, this.y - 115, `+${heal} HP`, '#fda4af', 1.0);
-                        }
-                    }
+                    // Huyết Ngục Cư Hợp (Judgement Cut): 5 quả cầu lưới kiếm + cánh hoa đỏ + hút máu
+                    const tx = opponent ? opponent.x : this.x + dir * 190;
+                    const ty = opponent ? opponent.y - 65 : GROUND_Y - 85;
+                    this.exSeq = { type: 'judgementCut', timer: 0.04, count: 0, tx, ty };
                 } else if (cid === 'light') {
-                    game.spawnDome(this.x, GROUND_Y, 165, this.color, '#ffffff');
-                    [-110, 0, 110].forEach(vy => {
-                        game.projectiles.push(new Projectile({
-                            owner: this, x: this.x + dir * 48, y: this.y - 68,
-                            vx: dir * 920, vy, color: this.color, accent: this.accent, coreColor: '#ffffff',
-                            radius: 20, w: 68, h: 26, damage: 10, type: 'holySpear', life: 1.15, kbX: 300, stunDuration: 0.55
-                        }));
-                    });
-                } else if (cid === 'void') {
+                    // Thánh Kiếm Định Thân: đại kiếm khổng lồ cắm từ trời + nổ sóng thập tự toàn màn hình
                     const tx = opponent ? opponent.x : this.x + dir * 200;
-                    game.spawnSlashLine(tx, this.y - 60, 0.35, 250, '#030014', this.accent);
-                    game.spawnDome(tx, GROUND_Y, 180, this.color, this.accent);
-                    game.spawnShockwave(tx, this.y - 60, '#ffffff', 190);
-                    if (opponent && Math.abs(opponent.x - tx) < 190) {
-                        opponent.takeHit({ damage: 19, kbX: -Math.sign(opponent.x - this.x || dir) * 320, kbY: -460, hitstun: 0.52, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.75, isLaunch: true, game });
+                    game.spawnPillar(tx, 580, '#fde047', '#ffffff', 'light');
+                    game.spawnGroundCrack(tx, 260, '#fde047');
+                    this.exSeq = { type: 'holyCross', timer: 0.22, tx };
+                } else if (cid === 'void') {
+                    // Trọng Lực Đảo Ngược: nhấc bổng đối thủ giữa vòng đen 0.7s rồi nghiền nát xuống sàn
+                    const tx = opponent ? opponent.x : this.x + dir * 200;
+                    game.spawnBlackHole(tx, GROUND_Y - 195, 92, '#030014', this.accent);
+                    game.spawnGroundRing(tx, GROUND_Y, '#a855f7', 165);
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - tx) < 185) {
+                        opponent.gravitySuspendTimer = 0.7;
+                        opponent.takeHit({ damage: 17, kbX: 0, kbY: -220, hitstun: 0.75, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.7, game });
                     }
                 } else if (cid === 'mecha') {
-                    [-190, -95, 0, 95, 190].forEach((vy, i) => {
-                        game.projectiles.push(new Projectile({
-                            owner: this, x: this.x + dir * 44, y: this.y - 72 + (i - 2) * 8,
-                            vx: dir * (740 + i * 35), vy,
-                            color: this.color, accent: this.accent, coreColor: '#ffffff',
-                            radius: 14, w: 32, h: 18, damage: 6, type: 'plasmaMissile', life: 1.25, burnDuration: 1.2, kbX: 200
-                        }));
-                    });
+                    // Khóa Mục Tiêu Vệ Tinh (Orbital Strike): quét laser đỏ 0.45s rồi giáng pháo vệ tinh
+                    const tx = opponent ? opponent.x : this.x + dir * 220;
+                    game.spawnSlashLine(tx, GROUND_Y - 260, Math.PI / 2, 520, '#ef4444', '#fca5a5');
+                    game.spawnGroundRing(tx, GROUND_Y, '#ef4444', 140);
+                    this.exSeq = { type: 'orbitalStrike', timer: 0.45, tx };
                 }
                 return true;
+            }
+
+            updateExSequence(dt, opponent, game) {
+                if (!this.exSeq || !game.canFight) return;
+                const seq = this.exSeq;
+                seq.timer -= dt;
+                if (seq.timer > 0) return;
+
+                if (seq.type === 'iaido') {
+                    const startX = this.x;
+                    const endX = opponent
+                        ? Math.max(64, Math.min(WORLD_W - 64, opponent.x + seq.dir * 85))
+                        : Math.max(64, Math.min(WORLD_W - 64, this.x + seq.dir * 230));
+                    this.afterimages.push({ x: startX, y: this.y, facing: seq.dir, alpha: 0.9 });
+                    this.x = endX;
+                    this.snapScarf();
+                    game.spawnSlashLine((startX + endX) / 2, this.y - 60, 0.04, Math.abs(endX - startX) + 70, '#e11d48', '#ffffff');
+                    const tx = opponent ? opponent.x : (startX + endX) / 2;
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - (startX + endX) / 2) < 190) {
+                        opponent.takeHit({ damage: 8, kbX: seq.dir * 120, kbY: -120, hitstun: 0.4, attacker: this, isHeavy: false, guardBreak: true, game });
+                    }
+                    game.spawnDelayedExplosion({ owner: this, x: tx, y: this.y - 58, r: 105, color: '#e11d48', accent: '#fda4af', dir: seq.dir, damage: 10, timer: 0.35 });
+                    this.exSeq = null;
+                } else if (seq.type === 'triThunder') {
+                    const p = seq.pts;
+                    game.spawnLightningLine(p[0].x, p[0].y, p[1].x, p[1].y, '#38bdf8', '#ffffff');
+                    game.spawnLightningLine(p[1].x, p[1].y, p[2].x, p[2].y, '#38bdf8', '#ffffff');
+                    game.spawnLightningLine(p[2].x, p[2].y, p[0].x, p[0].y, '#38bdf8', '#ffffff');
+                    game.spawnDome(seq.cx, GROUND_Y, 165, '#38bdf8', '#ffffff');
+                    game.sound.play('thunder');
+                    game.shake = 18;
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - seq.cx) < 155) {
+                        opponent.takeHit({ damage: 18, kbX: this.facing * 240, kbY: -400, hitstun: 0.5, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.85, isLaunch: true, game });
+                    }
+                    this.exSeq = null;
+                } else if (seq.type === 'hammerStorm') {
+                    if (seq.step < 3) {
+                        seq.timer = 0.17;
+                        seq.step++;
+                        game.spawnShockwave(this.x, this.y - 54, '#f59e0b', 135);
+                        game.sound.play('whoosh');
+                        if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - this.x) < 220) {
+                            opponent.x += Math.sign(this.x - opponent.x) * 42;
+                            opponent.takeHit({ damage: 4, kbX: 0, kbY: -90, hitstun: 0.25, attacker: this, isHeavy: false, game });
+                        }
+                    } else {
+                        this.titanHammerScale = 1;
+                        game.sound.play('earth');
+                        game.shake = 20;
+                        game.spawnGroundCrack(this.x, 340, '#f59e0b');
+                        [-360, -140, 140, 360].forEach((vx, idx) => {
+                            game.projectiles.push(new Projectile({
+                                owner: this, x: this.x, y: GROUND_Y - 40,
+                                vx, vy: -640 - (idx % 2) * 140,
+                                color: '#78350f', accent: '#f59e0b', radius: 22, w: 42, h: 42,
+                                damage: 9, type: 'boulder', life: 1.8, stunDuration: 0.45, kbX: 280, liftVy: -360, isLaunch: true
+                            }));
+                        });
+                        this.exSeq = null;
+                    }
+                } else if (seq.type === 'iceMaze') {
+                    if (seq.bounce < 3) {
+                        seq.timer = 0.14;
+                        const y = GROUND_Y - 58 - seq.bounce * 18;
+                        game.spawnLightningLine(seq.lx, y, seq.rx, y, '#7dd3fc', '#ffffff');
+                        game.sound.play('ice');
+                        if (opponent && opponent.state !== 'ko' && opponent.x >= seq.lx - 30 && opponent.x <= seq.rx + 30) {
+                            opponent.takeHit({ damage: 5, kbX: (seq.bounce % 2 === 0 ? 1 : -1) * 120, kbY: -120, hitstun: 0.3, attacker: this, slowDuration: 2.0, game });
+                        }
+                        seq.bounce++;
+                    } else {
+                        game.sound.play('shatter');
+                        game.spawnDome(seq.tx, GROUND_Y, 165, '#7dd3fc', '#ffffff');
+                        game.spawnHitSpark(seq.tx, GROUND_Y - 60, 1, '#7dd3fc', '#ffffff', true);
+                        if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - seq.tx) < 165) {
+                            opponent.takeHit({ damage: 11, kbX: this.facing * 220, kbY: -320, hitstun: 0.5, attacker: this, isHeavy: true, guardBreak: true, freezeDuration: 0.95, game });
+                        }
+                        this.exSeq = null;
+                    }
+                } else if (seq.type === 'shadowCross') {
+                    game.impactFrameTimer = 0.042;
+                    game.spawnSlashLine(seq.tx, GROUND_Y - 65, 0.72, 240, this.color, '#ffffff');
+                    game.spawnSlashLine(seq.tx, GROUND_Y - 65, -0.72, 240, this.accent, '#ffffff');
+                    game.spawnBurst(seq.tx, GROUND_Y - 65, this.color, 20, 420);
+                    game.sound.play('slash');
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - seq.tx) < 155) {
+                        opponent.takeHit({ damage: 19, kbX: this.facing * 260, kbY: -380, hitstun: 0.5, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.55, isLaunch: true, game });
+                    }
+                    this.exSeq = null;
+                } else if (seq.type === 'leafStorm') {
+                    if (seq.wave < 2) {
+                        seq.timer = 0.16;
+                        for (let i = 0; i < 6; i++) {
+                            const ang = (i / 6) * Math.PI * 2 + seq.wave * 0.5;
+                            const lx = this.x + Math.cos(ang) * 52;
+                            const ly = this.y - 68 + Math.sin(ang) * 52;
+                            const tx = opponent ? opponent.x : this.x + seq.dir * 260;
+                            const ty = opponent ? opponent.y - 58 : GROUND_Y - 60;
+                            const dx = tx - lx;
+                            const dy = ty - ly;
+                            const len = Math.hypot(dx, dy) || 1;
+                            game.projectiles.push(new Projectile({
+                                owner: this, x: lx, y: ly, vx: (dx / len) * 760, vy: (dy / len) * 760,
+                                color: '#22c55e', accent: '#bbf7d0', radius: 12, w: 28, h: 16,
+                                damage: 3, type: 'leafBlade', life: 1.1, kbX: 120, liftVy: -90
+                            }));
+                        }
+                        game.sound.play('wind');
+                        seq.wave++;
+                    } else {
+                        this.exSeq = null;
+                    }
+                } else if (seq.type === 'judgementCut') {
+                    if (seq.count < 5) {
+                        seq.timer = 0.09;
+                        const ox = (Math.random() - 0.5) * 90;
+                        const oy = (Math.random() - 0.5) * 70;
+                        const sx = (opponent ? opponent.x : seq.tx) + ox;
+                        const sy = (opponent ? opponent.y - 60 : seq.ty) + oy;
+                        game.spawnSlashLine(sx, sy, (Math.random() - 0.5) * 2.4, 185, '#e11d48', '#ffffff');
+                        game.spawnShockwave(sx, sy, '#fda4af', 72);
+                        game.spawnElementalHitVfx(sx, sy, this.facing, this.char, true);
+                        game.sound.play('slash');
+                        if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - sx) < 135) {
+                            opponent.takeHit({ damage: 4, kbX: this.facing * 90, kbY: -130, hitstun: 0.3, attacker: this, isHeavy: seq.count === 4, guardBreak: true, game });
+                            const h = Math.min(3, this.maxHp - this.hp);
+                            if (h > 0) this.hp += h;
+                        }
+                        seq.count++;
+                    } else {
+                        this.exSeq = null;
+                    }
+                } else if (seq.type === 'holyCross') {
+                    game.impactFrameTimer = 0.045;
+                    game.shake = 22;
+                    game.sound.play('heavyHit');
+                    game.spawnSlashLine(WORLD_W / 2, GROUND_Y - 62, 0, WORLD_W, '#fde047', '#ffffff');
+                    game.spawnShockwave(seq.tx, GROUND_Y - 60, '#ffffff', 240);
+                    if (opponent && opponent.state !== 'ko' && (Math.abs(opponent.x - seq.tx) < 185 || Math.abs(opponent.y - GROUND_Y) < 95)) {
+                        opponent.takeHit({ damage: 18, kbX: this.facing * 360, kbY: -440, hitstun: 0.52, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.75, isLaunch: true, game });
+                    }
+                    this.exSeq = null;
+                } else if (seq.type === 'orbitalStrike') {
+                    game.impactFrameTimer = 0.05;
+                    game.shake = 26;
+                    game.sound.play('beam');
+                    game.spawnPillar(seq.tx, 700, '#38bdf8', '#ffffff', 'light');
+                    game.spawnDome(seq.tx, GROUND_Y, 225, '#38bdf8', '#ffffff');
+                    game.spawnGroundRing(seq.tx, GROUND_Y, '#ffffff', 260);
+                    game.spawnGroundCrack(seq.tx, 360, '#38bdf8');
+                    game.spawnDust(seq.tx, GROUND_Y, 0, 14);
+                    if (opponent && opponent.state !== 'ko' && Math.abs(opponent.x - seq.tx) < 175) {
+                        opponent.takeHit({ damage: 22, kbX: Math.sign(opponent.x - seq.tx || this.facing) * 420, kbY: -540, hitstun: 0.55, attacker: this, isHeavy: true, guardBreak: true, stunDuration: 0.7, isLaunch: true, game });
+                    }
+                    this.exSeq = null;
+                }
             }
 
             performSkill3(opponent, game) {
@@ -4251,9 +4770,17 @@
             takeHit({
                 damage, kbX, kbY, hitstun, attacker, isHeavy, guardBreak,
                 slowDuration = 0, burnDuration = 0, stunDuration = 0,
-                freezeDuration = 0, isLaunch = false, shatterGuard = false, game
+                freezeDuration = 0, isLaunch = false, shatterGuard = false, wallBounce = false, game
             }) {
                 if (this.state === 'ko' || this.invulnTimer > 0) return;
+
+                if (this.state === 'kiCharge') {
+                    this.state = 'hitstun';
+                    this.kiChargeTime = 0;
+                    this.kiRecoverTimer = 0;
+                    this.isGuarding = false;
+                    game.spawnFloatingText(this.x, this.y - 135, '💥 NGẮT GỒNG!', '#fb7185', 1.02);
+                }
 
                 const facingAttacker = attacker
                     ? ((attacker.x >= this.x && this.facing === 1) || (attacker.x <= this.x && this.facing === -1))
@@ -4360,6 +4887,7 @@
                     this.vx = kbX;
                     this.vy = kbY;
                     if (kbY < -50) this.onGround = false;
+                    if (wallBounce) this.wallBounce = true;
                 } else {
                     game.spawnFloatingText(this.x, this.y - 148, '🛡️ BÁ THỂ!', '#f59e0b', 0.92);
                 }
@@ -4578,6 +5106,7 @@
                 }
 
                 this.updateSuperSequence(dt, opponent, game);
+                this.updateExSequence(dt, opponent, game);
 
                 for (let i = this.afterimages.length - 1; i >= 0; i--) {
                     this.afterimages[i].alpha -= dt * 4.2;
@@ -4606,6 +5135,22 @@
                 const wantExFusion = aiCommand ? Boolean(aiCommand.exFusion) : (game.canFight ? input.consumeAction(this.id, 'exFusion') : false);
                 const wantDash = aiCommand ? aiCommand.dash : (game.canFight ? input.consumeAction(this.id, 'dash') : null);
                 const wantFastFall = aiCommand ? false : (game.canFight ? input.consumeAction(this.id, 'downTap') : false);
+                const wantKiCharge = aiCommand ? Boolean(aiCommand.kiCharge) : (game.canFight ? input.isKiChargeHeld(this.id) : false);
+
+                if (this.slipTimer > 0) this.slipTimer = Math.max(0, this.slipTimer - dt);
+                if (this.gravitySuspendTimer > 0) {
+                    this.gravitySuspendTimer = Math.max(0, this.gravitySuspendTimer - dt);
+                    this.vx *= Math.pow(0.04, dt);
+                    this.vy = (GROUND_Y - 195 - this.y) * 5.5;
+                    this.onGround = false;
+                    if (this.gravitySuspendTimer <= 0 && this.state !== 'ko') {
+                        this.vy = 1420;
+                        this.state = 'hitstun';
+                        this.stateTimer = 0.45;
+                        game.sound.play('earth');
+                        game.spawnShockwave(this.x, this.y - 40, '#a855f7', 120);
+                    }
+                }
 
                 if (this.state === 'ko') {
                     this.vx *= Math.pow(0.18, dt);
@@ -4620,12 +5165,82 @@
                 } else if (this.state === 'hitstun') {
                     this.stateTimer -= dt;
                     this.vx *= Math.pow(0.08, dt);
-                    if (this.onGround && Math.abs(this.vx) > 220 && Math.random() < 0.45) {
+                    if (Math.abs(this.vx) >= 380) {
+                        if (Math.random() < 0.48) {
+                            game.spawnSonicRing(this.x - Math.sign(this.vx) * 20, this.y - 56, Math.sign(this.vx), '#e2e8f0');
+                        }
+                        if (this.onGround && Math.random() < 0.7) {
+                            game.spawnDust(this.x, GROUND_Y, -Math.sign(this.vx), 3);
+                        }
+                    } else if (this.onGround && Math.abs(this.vx) > 220 && Math.random() < 0.45) {
                         game.spawnDust(this.x, GROUND_Y, -Math.sign(this.vx), 2);
                     }
                     if (this.stateTimer <= 0) {
+                        this.wallBounce = false;
                         this.state = this.onGround ? 'idle' : 'jump';
                     }
+                } else if (this.state === 'kiRecover') {
+                    this.kiRecoverTimer -= dt;
+                    this.vx = 0;
+                    this.isGuarding = false;
+                    if (this.kiRecoverTimer <= 0) {
+                        this.kiRecoverTimer = 0;
+                        this.state = this.onGround ? 'idle' : 'jump';
+                    }
+                } else if (this.state === 'kiCharge') {
+                    this.vx = 0;
+                    this.isGuarding = false;
+                    if (!wantKiCharge || !this.onGround || this.energy >= this.maxEnergy) {
+                        const hitFull = this.energy >= this.maxEnergy;
+                        this.kiChargeTime = 0;
+                        this.state = 'kiRecover';
+                        this.kiRecoverTimer = 0.14;
+                        if (hitFull) {
+                            game.spawnShockwave(this.x, this.y - 55, '#fde047', 135);
+                            game.spawnFloatingText(this.x, this.y - 135, '⚡ 100% KHÍ!', '#fde047', 1.05);
+                        }
+                    } else {
+                        this.kiChargeTime += dt;
+                        const rate = this.kiChargeTime >= 1.0 ? 42 : 34;
+                        this.energy = Math.min(this.maxEnergy, this.energy + rate * dt);
+                        game.shake = Math.max(game.shake, this.kiChargeTime >= 1.0 ? 3.2 : 1.8);
+                        this.kiChargeSfxTimer -= dt;
+                        if (this.kiChargeSfxTimer <= 0) {
+                            this.kiChargeSfxTimer = 0.18;
+                            game.sound.playKiChargePulse(this.kiChargeTime);
+                            game.spawnGroundRing(this.x, GROUND_Y, this.accent, this.kiChargeTime >= 1.0 ? 115 : 86);
+                        }
+                        if (Math.random() < 0.55) {
+                            game.spawnSpark(this.x + (Math.random() - 0.5) * 56, GROUND_Y - 6, (Math.random() - 0.5) * 140, -180 - Math.random() * 220, this.accent, 3.2, 0.36);
+                        }
+                        if (Math.random() < 0.35 && game.elementalShards.length < 55) {
+                            game.elementalShards.push({
+                                x: this.x + (Math.random() - 0.5) * 76,
+                                y: GROUND_Y - 4,
+                                vx: (Math.random() - 0.5) * 60,
+                                vy: -150 - Math.random() * 170,
+                                rot: Math.random() * Math.PI * 2,
+                                vRot: (Math.random() - 0.5) * 12,
+                                size: 5 + Math.random() * 5,
+                                color: '#94a3b8',
+                                shape: 'rock',
+                                upward: true,
+                                life: 0.45,
+                                maxLife: 0.45
+                            });
+                        }
+                    }
+                } else if (this.state === 'kiCharge' || this.state === 'kiRecover') {
+                    const vib = this.state === 'kiCharge' ? Math.sin(t * 58) * 2.5 : 0;
+                    hipY += 10;
+                    shoulderY += 12;
+                    headY += 10;
+                    lFoot = { x: x - 22, y: y };
+                    rFoot = { x: x + 22, y: y };
+                    lKnee = { x: x - 18, y: y - 20 };
+                    rKnee = { x: x + 18, y: y - 20 };
+                    fHand = { x: shoulderX + f * 18 + vib, y: hipY - 2 };
+                    bHand = { x: shoulderX - f * 18 - vib, y: hipY - 2 };
                 } else if (this.state === 'charge') {
                     this.stateTimer -= dt;
                     this.vx *= Math.pow(0.05, dt);
@@ -4715,7 +5330,14 @@
                     let effSpeed = this.slowTimer > 0 ? this.speed * 0.58 : this.speed;
                     if (this.stealthTimer > 0) effSpeed *= 1.28;
 
-                    if (wantDash && this.getCd('dash') <= 0) {
+                    if (wantKiCharge && this.onGround && this.stunTimer <= 0 && this.freezeTimer <= 0 && this.energy < this.maxEnergy && this.kiRecoverTimer <= 0) {
+                        this.state = 'kiCharge';
+                        this.kiChargeTime = 0;
+                        this.kiChargeSfxTimer = 0;
+                        this.vx = 0;
+                        this.isGuarding = false;
+                        game.spawnGroundRing(this.x, GROUND_Y, this.color, 92);
+                    } else if (wantDash && this.getCd('dash') <= 0) {
                         const dashDir = wantDash === true ? (moveX !== 0 ? moveX : this.facing) : wantDash;
                         this.isGuarding = false;
                         this.facing = dashDir;
@@ -4789,7 +5411,7 @@
                             this.vx = moveX * effSpeed;
                             this.state = this.onGround ? 'run' : 'jump';
                         } else {
-                            this.vx *= Math.pow(0.001, dt);
+                            this.vx *= Math.pow(this.slipTimer > 0 ? 0.55 : 0.001, dt);
                             if (Math.abs(this.vx) < 8) this.vx = 0;
                             this.state = this.onGround ? 'idle' : 'jump';
                         }
@@ -4810,10 +5432,23 @@
                     if (landedHard) {
                         game.spawnBurst(this.x, GROUND_Y, '#94a3b8', 6, 150);
                         game.spawnDust(this.x, GROUND_Y, 0, 8);
+                        game.spawnGroundRing(this.x, GROUND_Y, '#cbd5e1', 78);
                     }
                     if (this.state === 'jump') this.state = 'idle';
                 }
 
+                if (this.wallBounce && (this.x <= 56 || this.x >= WORLD_W - 56)) {
+                    this.wallBounce = false;
+                    const bounceDir = this.x <= 56 ? 1 : -1;
+                    this.vx = bounceDir * 360;
+                    this.vy = -460;
+                    this.onGround = false;
+                    this.stunTimer = Math.max(this.stunTimer, 0.45);
+                    game.shake = Math.max(game.shake, 14);
+                    game.sound.play('earth');
+                    game.spawnShockwave(this.x, this.y - 55, '#fde047', 115);
+                    game.spawnFloatingText(this.x, this.y - 125, '💥 NẢY TƯỜNG!', '#fde047', 1.05);
+                }
                 this.x = Math.max(54, Math.min(WORLD_W - 54, this.x));
                 this.updateScarf(dt);
             }
@@ -4838,68 +5473,70 @@
                 }
             }
 
-            draw(ctx) {
-                // Vẽ dư ảnh khi lướt né hoặc dịch chuyển
-                this.afterimages.forEach(img => {
+            draw(ctx, impactSilhouette = false) {
+                if (!impactSilhouette) {
+                    // Vẽ dư ảnh khi lướt né hoặc dịch chuyển
+                    this.afterimages.forEach(img => {
+                        ctx.save();
+                        ctx.globalAlpha = img.alpha * 0.4;
+                        this.drawStickFigure(ctx, img.x, img.y, img.facing, true, false);
+                        ctx.restore();
+                    });
+
+                    // Bóng dưới chân trên sàn đấu
+                    const heightAboveGround = Math.max(0, GROUND_Y - this.y);
+                    const shadowScale = Math.max(0.35, 1 - heightAboveGround / 420);
                     ctx.save();
-                    ctx.globalAlpha = img.alpha * 0.4;
-                    this.drawStickFigure(ctx, img.x, img.y, img.facing, true);
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, GROUND_Y + 4, 30 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+                    ctx.fill();
                     ctx.restore();
-                });
 
-                // Bóng dưới chân trên sàn đấu
-                const heightAboveGround = Math.max(0, GROUND_Y - this.y);
-                const shadowScale = Math.max(0.35, 1 - heightAboveGround / 420);
-                ctx.save();
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-                ctx.beginPath();
-                ctx.ellipse(this.x, GROUND_Y + 4, 30 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // Vẽ vệt vũ khí (weapon trail) 3 lớp phong cách Anime Smear
-                if (this.weaponTrail.length >= 2) {
-                    ctx.save();
-                    for (let i = 1; i < this.weaponTrail.length; i++) {
-                        const p0 = this.weaponTrail[i - 1];
-                        const p1 = this.weaponTrail[i];
-                        const a = Math.max(0, Math.min(p0.alpha, p1.alpha));
-                        // Lớp 1: Viền phát sáng ngoài
-                        ctx.globalAlpha = a * 0.35;
-                        ctx.fillStyle = this.accent;
-                        ctx.beginPath();
-                        ctx.moveTo(p0.handX, p0.handY);
-                        ctx.lineTo(p0.x, p0.y);
-                        ctx.lineTo(p1.x, p1.y);
-                        ctx.lineTo(p1.handX, p1.handY);
-                        ctx.closePath();
-                        ctx.fill();
-                        // Lớp 2: Màu nguyên tố chủ đạo
-                        ctx.globalAlpha = a * 0.65;
-                        ctx.strokeStyle = this.color;
-                        ctx.lineWidth = 6 * a + 1;
-                        ctx.beginPath();
-                        ctx.moveTo(p0.x, p0.y);
-                        ctx.lineTo(p1.x, p1.y);
-                        ctx.stroke();
-                        // Lớp 3: Lõi trắng rực ở rìa chém
-                        ctx.globalAlpha = a * 0.9;
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 2.2 * a;
-                        ctx.stroke();
+                    // Vẽ vệt vũ khí (weapon trail) 3 lớp phong cách Anime Smear
+                    if (this.weaponTrail.length >= 2) {
+                        ctx.save();
+                        for (let i = 1; i < this.weaponTrail.length; i++) {
+                            const p0 = this.weaponTrail[i - 1];
+                            const p1 = this.weaponTrail[i];
+                            const a = Math.max(0, Math.min(p0.alpha, p1.alpha));
+                            // Lớp 1: Viền phát sáng ngoài
+                            ctx.globalAlpha = a * 0.35;
+                            ctx.fillStyle = this.accent;
+                            ctx.beginPath();
+                            ctx.moveTo(p0.handX, p0.handY);
+                            ctx.lineTo(p0.x, p0.y);
+                            ctx.lineTo(p1.x, p1.y);
+                            ctx.lineTo(p1.handX, p1.handY);
+                            ctx.closePath();
+                            ctx.fill();
+                            // Lớp 2: Màu nguyên tố chủ đạo
+                            ctx.globalAlpha = a * 0.65;
+                            ctx.strokeStyle = this.color;
+                            ctx.lineWidth = 6 * a + 1;
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y);
+                            ctx.lineTo(p1.x, p1.y);
+                            ctx.stroke();
+                            // Lớp 3: Lõi trắng rực ở rìa chém
+                            ctx.globalAlpha = a * 0.9;
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 2.2 * a;
+                            ctx.stroke();
+                        }
+                        ctx.restore();
                     }
-                    ctx.restore();
                 }
 
-                this.drawStickFigure(ctx, this.x, this.y, this.facing, false);
+                this.drawStickFigure(ctx, this.x, this.y, this.facing, false, impactSilhouette);
             }
 
-            drawStickFigure(ctx, x, y, facing, isGhost) {
+            drawStickFigure(ctx, x, y, facing, isGhost, impactSilhouette = false) {
                 const t = this.animTime;
                 const f = facing;
-                const strokeColor = (!isGhost && this.hitFlashTimer > 0) ? '#ffffff' : this.color;
+                const strokeColor = impactSilhouette ? '#ffffff' : ((!isGhost && this.hitFlashTimer > 0) ? '#ffffff' : this.color);
                 ctx.save();
-                if (!isGhost && this.stealthTimer > 0 && this.state !== 'ko') {
+                if (!isGhost && !impactSilhouette && this.stealthTimer > 0 && this.state !== 'ko') {
                     ctx.globalAlpha = 0.34;
                 }
 
@@ -4985,6 +5622,17 @@
                     headX = shoulderX - f * 8;
                     fHand = { x: shoulderX + f * 8, y: shoulderY - 8 };
                     bHand = { x: shoulderX - f * 18, y: shoulderY - 4 };
+                } else if (this.state === 'kiCharge' || this.state === 'kiRecover') {
+                    const vib = this.state === 'kiCharge' ? Math.sin(t * 58) * 2.5 : 0;
+                    hipY += 10;
+                    shoulderY += 12;
+                    headY += 10;
+                    lFoot = { x: x - 22, y: y };
+                    rFoot = { x: x + 22, y: y };
+                    lKnee = { x: x - 18, y: y - 20 };
+                    rKnee = { x: x + 18, y: y - 20 };
+                    fHand = { x: shoulderX + f * 18 + vib, y: hipY - 2 };
+                    bHand = { x: shoulderX - f * 18 - vib, y: hipY - 2 };
                 } else if (this.state === 'charge') {
                     hipY += 8;
                     shoulderY += 8;
@@ -5158,8 +5806,47 @@
                 ctx.lineTo(fHand.x, fHand.y);
                 ctx.stroke();
 
+                // Hào quang Gồng Khí 2 lớp ('lighter') kiểu Dragon Ball + vòng áp suất dưới sàn
+                if (!isGhost && !impactSilhouette && this.state === 'kiCharge') {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    const boost = this.kiChargeTime >= 1.0 ? 1.25 : 1.0;
+                    const auraH = (128 + Math.sin(t * 28) * 14) * boost;
+                    const auraW = (34 + Math.cos(t * 24) * 6) * boost;
+
+                    // Lớp 1: Cột hào quang nguyên tố ngoài
+                    ctx.globalAlpha = 0.42;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(x - auraW, y + 2);
+                    ctx.quadraticCurveTo(x - auraW * 1.15, y - auraH * 0.55, x + Math.sin(t * 32) * 8, y - auraH);
+                    ctx.quadraticCurveTo(x + auraW * 1.15, y - auraH * 0.55, x + auraW, y + 2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Lớp 2: Lõi trắng/accent xoáy trong
+                    ctx.globalAlpha = 0.65;
+                    ctx.fillStyle = this.accent;
+                    ctx.beginPath();
+                    ctx.moveTo(x - auraW * 0.55, y + 2);
+                    ctx.quadraticCurveTo(x - auraW * 0.65, y - auraH * 0.45, x - Math.sin(t * 36) * 6, y - auraH * 0.82);
+                    ctx.quadraticCurveTo(x + auraW * 0.65, y - auraH * 0.45, x + auraW * 0.55, y + 2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Vòng sóng áp suất phẳng dưới sàn dập dờn
+                    const pulseR = 38 + ((t * 120) % 42);
+                    ctx.globalAlpha = 0.55;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.ellipse(x, y + 3, pulseR, 10, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 // Đầu người que
-                ctx.fillStyle = '#090e1c';
+                ctx.fillStyle = impactSilhouette ? '#000000' : '#090e1c';
                 ctx.lineWidth = 5;
                 ctx.beginPath();
                 ctx.arc(headX, headY, 13, 0, Math.PI * 2);
@@ -5693,6 +6380,8 @@
                 this.fallingStrikes = [];
                 this.thrusts = [];
                 this.domes = [];
+                this.groundRings = [];
+                this.sonicRings = [];
                 this.ambientEmbers = [];
 
                 for (let i = 0; i < 32; i++) {
@@ -6450,6 +7139,8 @@
                 this.fallingStrikes = [];
                 this.thrusts = [];
                 this.domes = [];
+                this.groundRings = [];
+                this.sonicRings = [];
                 this.superFlashTimer = 0;
                 this.superCutIn = null;
                 this.cameraZoom = 1;
@@ -6533,8 +7224,8 @@
                 this.dom.modalTitle.textContent = 'CHỌN CHIẾN BINH & SO TÀI!';
                 const isPro = (this.mode === 'ai' || this.mode === 'online' || this.mode === 'training');
                 this.dom.modalDesc.innerHTML = isPro
-                    ? 'Chế độ <b>Pro</b>: <span class="text-amber-300 font-semibold">WASD/↑←↓→</span> đi &amp; đỡ, <span class="text-rose-300 font-bold">J/K</span> đánh, <span class="text-cyan-300 font-bold">L/Shift</span> lướt, <span class="text-sky-300 font-bold">U/I/E(H)</span> Chiêu 1-2-3, <span class="text-fuchsia-300 font-bold">W/S+U</span> biến thể, <span class="text-yellow-300 font-bold">O/Space</span> Ult!'
-                    : 'Giữ <span class="text-amber-300 font-semibold">S / ↓</span> để đỡ (0.18s đầu sẽ <span class="text-emerald-300 font-semibold">Phản Đòn</span>). Bấm <span class="text-sky-300 font-bold">W+C / ↑+L</span> (Không Chiến), <span class="text-orange-300 font-bold">S+C / ↓+L</span> (Chiêu 3), <span class="text-yellow-300 font-bold">X+C / K+L</span> tung EX!';
+                    ? 'Chế độ <b>Pro</b>: <span class="text-amber-300 font-semibold">WASD/↑←↓→</span> đi &amp; đỡ, <span class="text-yellow-300 font-bold">Q/V</span> Gồng Khí nhanh, <span class="text-rose-300 font-bold">J/K</span> đánh, <span class="text-cyan-300 font-bold">L/Shift</span> lướt, <span class="text-sky-300 font-bold">U/I/E</span> Chiêu, <span class="text-fuchsia-300 font-bold">K+U / U+I</span> Tổ hợp EX, <span class="text-yellow-300 font-bold">O/Space</span> Ult!'
+                    : 'Giữ <span class="text-amber-300 font-semibold">S / ↓</span> để đỡ (0.18s đầu <span class="text-emerald-300 font-semibold">Phản Đòn</span>). Giữ <span class="text-yellow-300 font-bold">V (P1) / M (P2)</span> để Gồng Khí! Tổ hợp: <span class="text-sky-300 font-bold">Z+X / J+K</span> (Biến Hóa EX), <span class="text-fuchsia-300 font-bold">X+C / K+L</span> (Tuyệt Kỹ EX)!';
                 this.dom.modalStartBtn.textContent = this.mode === 'online'
                     ? '✅ SẴN SÀNG'
                     : (this.mode === 'training' ? '🥊 VÀO SÂN LUYỆN TẬP' : '⚔️ BẮT ĐẦU TRẬN ĐẤU');
@@ -6559,15 +7250,17 @@
                     <div class="text-left max-w-3xl mx-auto space-y-1.5 text-[11px] sm:text-xs text-slate-200 mt-1">
                         ${isPro ? `
                             <p>• <b>Di chuyển &amp; Phản Đòn (WASD / ↑←↓→):</b> Giữ <b>S / ↓</b> trong 0.18s trước khi trúng đòn để <b>Phản Đòn</b> (+24 Khí). Nhấn <b>J</b> (Combo), <b>K</b> (Trọng kích), <b>L / Shift</b> (Lướt né).</p>
-                            <p>• <b>Kỹ Năng &amp; Biến Thể (CD riêng theo tướng):</b> <b>U</b> (Chiêu 1 - 25 khí), <b>W+U</b> (Không Chiến - 28 khí), <b>S+U</b> (Trấn Thủ/Bẫy - 32 khí), <b>I</b> (Chiêu 2 - 40 khí), <b>E / H</b> (Chiêu 3 - 30 khí), <b>O / Space</b> (Siêu Tất Sát - 100%).</p>
+                            <p>• <b>Gồng Khí Nhanh (Giữ Q hoặc V • Mobile: ⚡ Gồng):</b> Khóa cứng hành động khi gồng (+34 khí/s, giữ &gt;1s tăng +42 khí/s), nhả ra có 0.14s thu thế, bị đánh trúng sẽ ngắt gồng!</p>
+                            <p>• <b>Kỹ Năng &amp; Biến Thể:</b> <b>U</b> (Chiêu 1 - 25 khí), <b>W+U</b> (Không Chiến - 28 khí), <b>S+U</b> (Trấn Thủ/Bẫy - 32 khí), <b>I</b> (Chiêu 2 - 40 khí), <b>E / H</b> (Chiêu 3 - 30 khí), <b>O / Space</b> (Siêu Tất Sát - 100%).</p>
                         ` : `
-                            <p>• <b>2 Người Cùng Máy:</b> P1 (<b>WASD + Z/X/C</b>), P2 (<b>↑←↓→ + J/K/L</b>). Giữ <b>S/↓</b> trong 0.18s để <b>Phản Đòn</b>. Biến thể 2P: <b>W+C / ↑+L</b> (Không Chiến - 28 khí), <b>S+C / ↓+L</b> (Chiêu 3 hoặc Bẫy Trấn Thủ).</p>
+                            <p>• <b>2 Người Cùng Máy:</b> P1 (<b>WASD + Z/X/C</b>, giữ <b>V</b> Gồng Khí), P2 (<b>↑←↓→ + J/K/L</b>, giữ <b>M</b> Gồng Khí). Giữ <b>S/↓</b> trong 0.18s để <b>Phản Đòn</b>.</p>
+                            <p>• <b>Biến thể 2P:</b> <b>W+C / ↑+L</b> (Không Chiến - 28 khí), <b>S+C / ↓+L</b> (Chiêu 3 hoặc Bẫy Trấn Thủ).</p>
                         `}
                         <div class="rounded-xl bg-fuchsia-950/35 border border-fuchsia-400/35 px-2.5 py-1.5 space-y-0.5">
-                            <div class="font-bold text-fuchsia-300 text-xs">⚡ TỔ HỢP CHIÊU (EX-COMBO):</div>
-                            <p>• <b>${isPro ? 'W+K' : 'W+X / ↑+K'}</b> (<i>Thăng Long Trảm</i>): Hất tung cực cao — bấm Nhảy ngay để nối Air Combo!</p>
-                            <p>• <b>${isPro ? 'S+K' : 'S+X / ↓+K'}</b> (<i>Địa Phá</i>): Đập sàn phá tan khiên đỡ &amp; gây Choáng nhẹ.</p>
-                            <p>• <b>${isPro ? 'J+K hoặc K+U (35 khí) / U+I (55 khí)' : 'X+C (P1) / K+L (P2) — 45 khí'}</b>: Đột Kích Liên Hoàn &amp; Tuyệt Kỹ Nguyên Tố Lai (EX-Fusion).</p>
+                            <div class="font-bold text-fuchsia-300 text-xs">⚡ TỔ HỢP CHIÊU ĐỘC BẢN (10 VÕ SĨ KHÁC BIỆT HOÀN TOÀN):</div>
+                            <p>• <b>${isPro ? 'K + U' : 'Z + X (P1) / J + K (P2)'}</b> (<i>Đòn Biến Hóa / Tiếp Cận</i> — 30 khí, CD 6–8s): Bay nhảy, dịch chuyển, húc nảy tường, kéo dây leo, trượt băng, đặt mìn...</p>
+                            <p>• <b>${isPro ? 'U + I (Mobile: EX)' : 'X + C (P1) / K + L (P2)'}</b> (<i>Tuyệt Kỹ Độc Bản</i> — 50 khí, CD 10–12s): Phượng Hoàng Lửa, Tam Giác Lôi Kiếm, Mê Cung Gương Băng, Huyết Ngục Cư Hợp, Pháo Vệ Tinh...</p>
+                            <p>• <b>${isPro ? 'W+K / S+K' : 'W+X / S+X'}</b>: <i>Thăng Long Trảm</i> (hất tung nối Air Combo) &amp; <i>Địa Phá</i> (phá khiên đỡ).</p>
                         </div>
                         <div class="rounded-xl bg-amber-950/30 border border-amber-400/35 px-2.5 py-1.5 space-y-0.5">
                             <div class="font-bold text-amber-300 text-xs">🌐 ĐẤU ONLINE 1V1 • 🛡️ KHÁNG CC • 🏋️ LUYỆN TẬP:</div>
@@ -6836,6 +7529,7 @@
                     if (cmd.exFusion) r.exFusion = true;
                     if (cmd.downTap) r.downTap = true;
                     if (cmd.dash !== null && cmd.dash !== undefined) r.dash = cmd.dash;
+                    r.kiCharge = Boolean(cmd.kiCharge);
                 });
 
                 socket.on('host_state', (snap) => {
@@ -7026,7 +7720,8 @@
                     holyShieldTimer: f.holyShieldTimer,
                     flameShieldTimer: f.flameShieldTimer,
                     droneTimer: f.droneTimer,
-                    empoweredHit: f.empoweredHit
+                    empoweredHit: f.empoweredHit,
+                    kiChargeTime: f.kiChargeTime || 0
                 };
             }
 
@@ -7130,6 +7825,7 @@
                 f.flameShieldTimer = s.flameShieldTimer || 0;
                 f.droneTimer = s.droneTimer || 0;
                 f.empoweredHit = Boolean(s.empoweredHit);
+                f.kiChargeTime = s.kiChargeTime || 0;
             }
 
             applyHostSnapshot(snap) {
@@ -7194,18 +7890,20 @@
                 const exFusion = this.canFight ? Boolean(this.input.consumeAction('p2', 'exFusion')) : false;
                 const dash = this.canFight ? this.input.consumeAction('p2', 'dash') : null;
                 const downTap = this.canFight ? Boolean(this.input.consumeAction('p2', 'downTap')) : false;
+                const kiCharge = this.canFight ? Boolean(this.input.isKiChargeHeld('p2')) : false;
 
                 const hasAction = jump || light || heavy || special || skill1 || skill2 || skill3 || skill1Air || skill1Guard || skill3OrGuard || ult || burstRush || exFusion || dash !== null || downTap;
                 const now = performance.now();
-                const stateChanged = moveX !== this.net.lastSentMoveX || guard !== this.net.lastSentGuard || upHeld !== this.net.lastSentUpHeld;
+                const stateChanged = moveX !== this.net.lastSentMoveX || guard !== this.net.lastSentGuard || upHeld !== this.net.lastSentUpHeld || kiCharge !== this.net.lastSentKiCharge;
 
                 if (hasAction || stateChanged || now - this.net.lastInputSentTs >= 30) {
                     this.net.lastSentMoveX = moveX;
                     this.net.lastSentGuard = guard;
                     this.net.lastSentUpHeld = upHeld;
+                    this.net.lastSentKiCharge = kiCharge;
                     this.net.lastInputSentTs = now;
                     this.net.socket.emit('p2_input', {
-                        moveX, upHeld, guard, jump, light, heavy, special,
+                        moveX, upHeld, guard, kiCharge, jump, light, heavy, special,
                         skill1, skill2, skill3, skill1Air, skill1Guard, skill3OrGuard,
                         ult, burstRush, exFusion, dash, downTap
                     });
@@ -7391,8 +8089,8 @@
                         { fighter: 'self', cd: 'skill1', key: 'U (+W/S)', name: 'Chiêu 1', cost: 25 },
                         { fighter: 'self', cd: 'skill2', key: 'I', name: 'Chiêu 2', cost: 40 },
                         { fighter: 'self', cd: 'skill3', key: 'E / H', name: 'Chiêu 3', cost: 30 },
-                        { fighter: 'self', cd: 'burstRush', key: 'J+K / K+U', name: 'Đột Kích', cost: 35 },
-                        { fighter: 'self', cd: 'exFusion', key: 'U+I', name: 'EX-Fusion', cost: 55 },
+                        { fighter: 'self', cd: 'burstRush', key: 'K+U', name: 'Biến Hóa', cost: 30 },
+                        { fighter: 'self', cd: 'exFusion', key: 'U+I', name: 'Tuyệt Kỹ', cost: 50 },
                         { fighter: 'self', cd: 'ult', key: 'O / Spc', name: 'ULT', cost: 100, isUlt: true }
                     ];
                     bar.innerHTML = specs.map(s => `
@@ -7496,6 +8194,21 @@
             // ============================================================
             // 8. CÁC HÀM TẠO HIỆU ỨNG HÌNH ẢNH (VFX)
             // ============================================================
+            spawnSpark(x, y, vx, vy, color, size = 3.2, life = 0.32) {
+                if (this.particles.length >= this.MAX_PARTICLES) this.particles.shift();
+                this.particles.push(new Particle(x, y, vx, vy, color, size, life, 380, 'spark'));
+            }
+
+            spawnGroundRing(x, y, color, maxR = 110) {
+                if (this.groundRings.length >= 12) this.groundRings.shift();
+                this.groundRings.push({ x, y, r: 14, maxR, color, life: 0.34, maxLife: 0.34 });
+            }
+
+            spawnSonicRing(x, y, dir, color = '#e2e8f0') {
+                if (this.sonicRings.length >= 10) this.sonicRings.shift();
+                this.sonicRings.push({ x, y, dir, r: 10, maxR: 54, color, life: 0.24, maxLife: 0.24 });
+            }
+
             spawnBurst(x, y, color, count = 12, speed = 280) {
                 const effCount = this.graphicsQuality === 'smooth' ? Math.max(2, Math.ceil(count * 0.5)) : count;
                 const avail = Math.max(0, this.MAX_PARTICLES - this.particles.length);
@@ -7512,7 +8225,9 @@
                         Math.sin(ang) * spd - 60,
                         color,
                         2.2 + Math.random() * 4.5,
-                        0.25 + Math.random() * 0.38
+                        0.25 + Math.random() * 0.38,
+                        460,
+                        i % 3 === 0 ? 'glow' : 'spark'
                     ));
                 }
                 if (this.mode === 'online' && this.net.role === 'p1') {
@@ -7536,7 +8251,9 @@
                         Math.sin(ang) * spd - 50,
                         color,
                         2.2 + Math.random() * 4.2,
-                        0.22 + Math.random() * 0.32
+                        0.22 + Math.random() * 0.32,
+                        460,
+                        i % 4 === 0 ? 'glow' : 'spark'
                     ));
                 }
             }
@@ -7939,6 +8656,19 @@
                     if (this.superCutIn.life <= 0) this.superCutIn = null;
                 }
 
+                // Dynamic Camera: Zoom nhẹ khi áp sát hoặc tung Ult/EX + bám trung điểm 2 võ sĩ
+                if (this.p1 && this.p2) {
+                    const dist = Math.abs(this.p1.x - this.p2.x);
+                    let targetZoom = 1.0;
+                    if (this.superFlashTimer > 0) targetZoom = 1.13;
+                    else if (this.canFight && dist < 240) targetZoom = 1.045;
+                    this.cameraZoom += (targetZoom - this.cameraZoom) * Math.min(1, dt * 6);
+                    const targetFx = (this.p1.x + this.p2.x) * 0.5;
+                    const targetFy = GROUND_Y - 125;
+                    this.cameraFocusX += (targetFx - this.cameraFocusX) * Math.min(1, dt * 8);
+                    this.cameraFocusY += (targetFy - this.cameraFocusY) * Math.min(1, dt * 8);
+                }
+
                 if (this.shake > 0) {
                     this.shake = Math.max(0, this.shake - dt * 52);
                 }
@@ -8072,10 +8802,15 @@
                                     this.spawnFloatingText(p.owner.x, p.owner.y - 115, `+${h} HP`, '#fda4af', 0.8);
                                 }
                             }
-                            if (p.type === 'voidMine') {
+                            if (p.type === 'voidMine' || p.type === 'plasmaMine' || p.type === 'shadowDecoy') {
                                 this.spawnShockwave(p.x, p.y, p.accent, 115);
                                 this.spawnBurst(p.x, p.y, p.color, 18, 360);
                                 this.sound.play('heavyHit');
+                            } else if (p.type === 'vineHook' && p.owner) {
+                                target.x = Math.max(60, Math.min(WORLD_W - 60, p.owner.x + p.owner.facing * 68));
+                                this.spawnBurst(target.x, target.y - 54, '#4ade80', 12, 260);
+                            } else if (p.type === 'iceTrail') {
+                                target.slipTimer = 1.6;
                             }
                             target.takeHit({
                                 damage: p.damage,
@@ -8217,10 +8952,24 @@
                     const es = this.elementalShards[i];
                     es.x += es.vx * dt;
                     es.y += es.vy * dt;
-                    es.vy += 420 * dt;
+                    es.vy += (es.upward ? -180 : 420) * dt;
                     es.rot += es.vRot * dt;
                     es.life -= dt;
                     if (es.life <= 0) this.elementalShards.splice(i, 1);
+                }
+
+                for (let i = this.groundRings.length - 1; i >= 0; i--) {
+                    const gr = this.groundRings[i];
+                    gr.r += (gr.maxR - gr.r) * Math.min(1, dt * 14);
+                    gr.life -= dt;
+                    if (gr.life <= 0) this.groundRings.splice(i, 1);
+                }
+
+                for (let i = this.sonicRings.length - 1; i >= 0; i--) {
+                    const sr = this.sonicRings[i];
+                    sr.r += (sr.maxR - sr.r) * Math.min(1, dt * 16);
+                    sr.life -= dt;
+                    if (sr.life <= 0) this.sonicRings.splice(i, 1);
                 }
 
                 for (let i = this.delayedExplosions.length - 1; i >= 0; i--) {
@@ -8584,6 +9333,28 @@
                     ctx.translate(sx, sy);
                 }
 
+                // Sakuga Impact Frame 0-lag (không dùng ctx.filter): bóng đen-trắng sắc lẹm trên nền tương phản
+                if (this.impactFrameTimer > 0) {
+                    ctx.fillStyle = this.impactFrameTimer > 0.022 ? '#020617' : '#450a0a';
+                    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+                    this.p1.draw(ctx, true);
+                    this.p2.draw(ctx, true);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 5;
+                    this.slashLines.forEach(sl => {
+                        ctx.save();
+                        ctx.translate(sl.x, sl.y);
+                        ctx.rotate(sl.angle);
+                        ctx.beginPath();
+                        ctx.moveTo(-sl.length / 2, 0);
+                        ctx.lineTo(sl.length / 2, 0);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+                    ctx.restore();
+                    return;
+                }
+
                 // 1. Nền đấu trường
                 this.drawArenaBackground(ctx);
 
@@ -8705,6 +9476,8 @@
                     ctx.save();
                     const a = Math.max(0, pl.life / pl.maxLife);
                     const h = pl.maxH * (1 - Math.pow(1 - a, 3));
+                    ctx.globalAlpha = a * 0.45;
+                    ctx.drawImage(Particle.getSprite(pl.color), pl.x - 70, GROUND_Y - 14, 140, 28);
                     ctx.globalAlpha = a;
                     const grad = ctx.createLinearGradient(pl.x, GROUND_Y, pl.x, GROUND_Y - h);
                     grad.addColorStop(0, pl.accent);
@@ -8762,10 +9535,12 @@
                 this.projectiles.forEach(p => p.draw(ctx));
                 this.beams.forEach(b => b.draw(ctx));
 
-                // Vòm sóng năng lượng nổ tung trên mặt sàn
+                // Vòm sóng năng lượng nổ tung trên mặt sàn + quầng sáng phản chiếu
                 this.domes.forEach(dm => {
                     ctx.save();
                     const a = Math.max(0, dm.life / dm.maxLife);
+                    ctx.globalAlpha = a * 0.42;
+                    ctx.drawImage(Particle.getSprite(dm.color), dm.x - dm.r, GROUND_Y - 18, dm.r * 2, 36);
                     ctx.globalAlpha = a * 0.48;
                     ctx.fillStyle = dm.color;
                     ctx.beginPath();
@@ -8960,6 +9735,32 @@
                     ctx.restore();
                 });
 
+                // Vòng sóng sàn phối cảnh 3D (hình elip dẹt mở rộng sát mặt đất)
+                this.groundRings.forEach(gr => {
+                    ctx.save();
+                    const a = Math.max(0, gr.life / gr.maxLife);
+                    ctx.globalAlpha = a * 0.82;
+                    ctx.strokeStyle = gr.color;
+                    ctx.lineWidth = 3.5 * a + 1;
+                    ctx.beginPath();
+                    ctx.ellipse(gr.x, gr.y + 3, gr.r, gr.r * 0.26, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // Vòng áp suất xé gió (Sonic Boom Ring) khi hất văng tốc độ cao
+                this.sonicRings.forEach(sr => {
+                    ctx.save();
+                    const a = Math.max(0, sr.life / sr.maxLife);
+                    ctx.globalAlpha = a * 0.78;
+                    ctx.strokeStyle = sr.color;
+                    ctx.lineWidth = 3 * a + 1;
+                    ctx.beginPath();
+                    ctx.ellipse(sr.x, sr.y, sr.r * 0.34, sr.r, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
                 this.particles.forEach(p => p.draw(ctx));
 
                 // Bụi đất khi tiếp đất mạnh, lướt nhanh hoặc trượt trên sàn
@@ -9032,7 +9833,27 @@
                         ctx.closePath();
                         ctx.fill();
                     } else if (es.shape === 'rock') {
-                        ctx.fillRect(-s * 0.5, -s * 0.5, s, s);
+                        ctx.fillStyle = '#475569';
+                        ctx.strokeStyle = es.color;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(-s * 0.6, -s * 0.35);
+                        ctx.lineTo(s * 0.2, -s * 0.65);
+                        ctx.lineTo(s * 0.65, s * 0.15);
+                        ctx.lineTo(-s * 0.15, s * 0.6);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (es.shape === 'spark') {
+                        ctx.strokeStyle = es.color;
+                        ctx.lineWidth = 2.5 * a + 1;
+                        ctx.beginPath();
+                        ctx.moveTo(-s, 0);
+                        ctx.lineTo(0, -s * 0.35);
+                        ctx.lineTo(s, 0);
+                        ctx.moveTo(0, -s * 0.35);
+                        ctx.lineTo(s * 0.5, -s * 0.85);
+                        ctx.stroke();
                     } else {
                         ctx.beginPath();
                         ctx.moveTo(-s, 0);
@@ -9112,11 +9933,20 @@
                     ctx.restore();
                 }
 
-                // Impact Frame nháy sáng nhẹ bằng fillRect (không dùng ctx.filter / difference để giữ 60FPS)
-                if (this.impactFrameTimer > 0) {
+                // Anime Speedlines dọc viền màn hình khi đánh mạnh / EX / Ult
+                if (Math.abs(this.camKickX) > 6 || this.cameraZoom > 1.05 || this.superFlashTimer > 0) {
                     ctx.save();
-                    ctx.fillStyle = this.impactFrameTimer > 0.018 ? 'rgba(255, 255, 255, 0.28)' : 'rgba(2, 6, 23, 0.24)';
-                    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+                    ctx.strokeStyle = this.superFlashTimer > 0 ? 'rgba(253, 224, 71, 0.36)' : 'rgba(255, 255, 255, 0.24)';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 16; i++) {
+                        const y = ((i * 47 + Math.floor(this.bgTime * 240)) % WORLD_H);
+                        const len = 75 + (i % 4) * 40;
+                        const fromLeft = i % 2 === 0;
+                        ctx.beginPath();
+                        ctx.moveTo(fromLeft ? 0 : WORLD_W, y);
+                        ctx.lineTo(fromLeft ? len : WORLD_W - len, y);
+                        ctx.stroke();
+                    }
                     ctx.restore();
                 }
 
