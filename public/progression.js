@@ -71,7 +71,8 @@
         { id: 'pha_don_su', name: 'Phá Đòn Sư', cost: 120, badgeClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' },
         { id: 'chien_than', name: 'Chiến Thần', cost: 180, badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/55' },
         { id: 'bat_bai', name: 'Bất Bại', cost: 240, badgeClass: 'bg-amber-500/25 text-amber-200 border-amber-400/60' },
-        { id: 'vo_song', name: 'Vô Song Võ Đạo', cost: 320, badgeClass: 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/60' }
+        { id: 'vo_song', name: 'Vô Song Võ Đạo', cost: 320, badgeClass: 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/60' },
+        { id: 'chinh_phuc_thap_10', name: 'Chinh Phục Tháp 10', cost: 0, unlockOnly: true, badgeClass: 'bg-gradient-to-r from-amber-500/35 to-rose-500/35 text-amber-200 border-amber-300/75' }
     ];
 
     function defaultProfile() {
@@ -226,6 +227,9 @@
             profile.equippedTitle = titleId;
             saveProfile();
             return { ok: true, action: 'equipped', msg: `Đã trang bị danh hiệu [${item.name}]!` };
+        }
+        if (item.unlockOnly) {
+            return { ok: false, msg: 'Vượt Tầng 10 Tháp Arcade để mở khóa danh hiệu này!' };
         }
         if (profile.coins < item.cost) {
             return { ok: false, msg: `Không đủ Xu (cần ${item.cost} Xu)!` };
@@ -478,8 +482,8 @@
                                 ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200'
                                 : (unlocked
                                     ? 'bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 hover:bg-cyan-500/40'
-                                    : 'bg-amber-500/25 border border-amber-400/60 text-amber-200 hover:bg-amber-500/40')
-                        }">${equipped ? '✓ Đang Dùng' : (unlocked ? 'Trang Bị' : `🪙 ${tl.cost}`)}</button>
+                                    : (tl.unlockOnly ? 'bg-slate-800 border border-slate-600 text-slate-400' : 'bg-amber-500/25 border border-amber-400/60 text-amber-200 hover:bg-amber-500/40'))
+                        }">${equipped ? '✓ Đang Dùng' : (unlocked ? 'Trang Bị' : (tl.unlockOnly ? '🏆 Tháp 10' : `🪙 ${tl.cost}`))}</button>
                     </div>
                 `;
             });
@@ -567,6 +571,35 @@
         `;
     }
 
+    function grantArcadeReward({ floor, xp, coins, clearedTower = false }) {
+        const oldLevel = profile.level;
+        profile.coins += coins;
+        profile.xp += xp;
+        if (clearedTower) {
+            profile.totalMatches += 1;
+            profile.wins += 1;
+            if (!profile.unlockedTitles.includes('chinh_phuc_thap_10')) {
+                profile.unlockedTitles.push('chinh_phuc_thap_10');
+            }
+            profile.equippedTitle = 'chinh_phuc_thap_10';
+        }
+        while (profile.xp >= getXpNeeded(profile.level)) {
+            profile.xp -= getXpNeeded(profile.level);
+            profile.level += 1;
+        }
+        saveProfile();
+        renderProfileUI();
+        return {
+            floor,
+            xpGained: xp,
+            coinsGained: coins,
+            oldLevel,
+            newLevel: profile.level,
+            leveledUp: profile.level > oldLevel,
+            titleUnlocked: clearedTower ? 'Chinh Phục Tháp 10' : null
+        };
+    }
+
     global.StickmanProgression = {
         SKIN_CATALOG,
         TRAIL_CATALOG,
@@ -582,6 +615,7 @@
         buyOrEquipTrail,
         buyOrEquipTitle,
         recordMatchResult,
+        grantArcadeReward,
         renderProfileUI,
         openShop,
         closeShop,
