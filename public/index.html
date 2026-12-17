@@ -16,6 +16,8 @@
     <script src="/socket.io/socket.io.js"></script>
     <!-- Module Hồ sơ, Skin/Shop & Tổng kết trận đấu -->
     <script src="/progression.js"></script>
+    <!-- Module Nội Tại, Tháp Arcade, Chaos Mode & Combat Feel -->
+    <script src="/combat_extras.js"></script>
     <style>
         :root {
             --bg-dark: #070b17;
@@ -606,6 +608,10 @@
                 <div id="timerDisplay" class="font-display text-2xl sm:text-4xl font-bold leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                     180
                 </div>
+                <div class="flex items-center gap-1 mt-0.5">
+                    <span id="arcadeFloorBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/55 text-[9px] font-extrabold text-rose-200 uppercase">TẦNG 1 / 10</span>
+                    <span id="chaosHudBadge" class="hidden px-2 py-0.5 rounded-full bg-fuchsia-500/25 border border-fuchsia-400/55 text-[9px] font-extrabold text-fuchsia-200">🎲 CHAOS</span>
+                </div>
             </div>
 
             <!-- Thanh thông số P2 -->
@@ -824,6 +830,9 @@
                     <button type="button" id="pickModeAI" class="game-btn text-[11px] sm:text-xs px-3 py-1.5">
                         🤖 Đấu AI
                     </button>
+                    <button type="button" id="pickModeArcade" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-rose-400/45 text-rose-200">
+                        🏔️ Tháp Arcade
+                    </button>
                     <button type="button" id="pickMode2P" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-rose-400/60 bg-rose-500/20 text-rose-100">
                         👥 2 Người Cùng Máy
                     </button>
@@ -832,6 +841,9 @@
                     </button>
                     <button type="button" id="pickModeTraining" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-amber-400/45 text-amber-200">
                         🥊 Luyện Tập
+                    </button>
+                    <button type="button" id="btnToggleChaos" class="game-btn text-[11px] sm:text-xs px-3 py-1.5 border-fuchsia-400/45 text-fuchsia-200" title="Bật/tắt Luật Ngẫu Nhiên mỗi hiệp">
+                        🎲 Chaos: Tắt
                     </button>
                 </div>
 
@@ -869,6 +881,9 @@
                             <span id="onlineOppStatus" class="text-[11px] text-slate-300">⏳ Đang chờ đối thủ...</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="btnOnlineChaos" class="game-btn text-[11px] px-2.5 py-1 border-fuchsia-400/45 text-fuchsia-200">
+                                🎲 Chaos: Tắt
+                            </button>
                             <button type="button" id="btnRoomModeToggle" class="game-btn text-[11px] px-2.5 py-1 border-amber-400/45 text-amber-200">
                                 🔄 Đổi Luyện Tập
                             </button>
@@ -952,6 +967,20 @@
             </div>
             <div id="shopStatusMsg" class="text-xs font-semibold mb-2 min-h-[16px]"></div>
             <div id="shopBodyContent" class="max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Màn Hình Qua Tầng Tháp Arcade -->
+    <div id="arcadeNextModalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="modal-card-scroll w-full max-w-md rounded-3xl bg-slate-900/95 border border-amber-400/45 shadow-2xl p-4 sm:p-5 text-center">
+            <div id="arcadeModalBadge" class="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-1.5">THÁP ARCADE</div>
+            <h3 id="arcadeModalTitle" class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">VƯỢT TẦNG 1!</h3>
+            <p id="arcadeModalDesc" class="text-xs text-slate-300 mb-3"></p>
+            <div id="arcadeModalReward" class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5 mb-3 text-xs text-amber-200 font-bold"></div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" id="btnArcadeNextFloor" class="game-btn game-btn-primary text-xs sm:text-sm px-5 py-2">⚔️ ĐÁNH TẦNG TIẾP THEO</button>
+                <button type="button" id="btnArcadeExit" class="game-btn text-xs sm:text-sm px-4 py-2">🏠 MENU CHÍNH</button>
+            </div>
         </div>
     </div>
 
@@ -2885,13 +2914,15 @@
                 this.accent = (cosmetic && cosmetic.accent) || char.accent;
                 this.coreColor = (cosmetic && cosmetic.coreColor) || char.coreColor;
                 this.trailTheme = (cosmetic && cosmetic.trail) || null;
-                this.maxHp = char.maxHp;
+                this.isBoss = Boolean(cosmetic && cosmetic.isBoss);
+                this.maxHp = (cosmetic && cosmetic.hpMult) ? Math.round(char.maxHp * cosmetic.hpMult) : char.maxHp;
                 this.speed = char.speed;
                 this.dmgMult = char.dmgMult;
                 this.jumpForce = char.jumpForce;
                 this.maxEnergy = 100;
                 this.skillDef = SKILL_DEFS[char.id] || SKILL_DEFS.fire;
                 this.maxCooldowns = { ...this.skillDef.cd };
+                if (window.StickmanExtras) window.StickmanExtras.initFighterPassive(this);
             }
 
             reset() {
@@ -2957,6 +2988,7 @@
                 this.exSeq = null;
                 this.recentCastRefund = null;
                 this.predTimer = 0;
+                if (window.StickmanExtras) window.StickmanExtras.initFighterPassive(this);
 
                 this.afterimages = [];
                 this.weaponTrail = [];
@@ -2973,7 +3005,10 @@
                     this.cooldowns[key] = 0;
                     return;
                 }
-                const dur = customDur !== null ? customDur : (this.maxCooldowns[key] || 1.2);
+                let dur = customDur !== null ? customDur : (this.maxCooldowns[key] || 1.2);
+                if (game && game.chaos && game.chaos.active && game.chaos.rule && game.chaos.rule.cdMult) {
+                    dur = Math.max(0.15, Math.round(dur * game.chaos.rule.cdMult * 100) / 100);
+                }
                 this.cooldowns[key] = dur;
             }
 
@@ -3091,6 +3126,9 @@
                     }
                     this.vx = this.facing * (cid === 'lightning' ? 215 : 165);
                     game.sound.play(cid === 'lightning' || cid === 'shadow' ? 'slash' : 'whoosh');
+                    if (window.StickmanExtras && game && game.p1 && game.p2) {
+                        window.StickmanExtras.onActionUsed(this, this === game.p1 ? game.p2 : game.p1, game);
+                    }
                 } else if (type === 'heavy') {
                     this.setCd('heavy', game);
                     this.recentCastRefund = { energy: 0, cdKey: 'heavy', ts: performance.now(), attackType: 'heavy' };
@@ -3275,6 +3313,7 @@
                     } else if (cid === 'void') {
                         game.spawnShockwave(this.x, this.y - 55, this.color, 135);
                         game.sound.play('special');
+                        if (window.StickmanExtras) window.StickmanExtras.onVoidTeleport(this, oldX, this.y, game);
                     } else {
                         game.spawnSlashLine(opponent.x, opponent.y - 60, 0.55, 165, this.color, this.accent);
                         game.spawnSlashLine(opponent.x, opponent.y - 60, -0.55, 165, this.accent, '#ffffff');
@@ -4948,6 +4987,7 @@
                         game.spawnHitSpark(this.x + this.facing * 20, this.y - 60, -this.facing, '#fde047', '#ffffff', true);
                         game.spawnFloatingText(this.x, this.y - 135, 'PHẢN ĐÒN!', '#fde047', 1.25);
                         if (game.recordMatchParry) game.recordMatchParry(this);
+                        if (window.StickmanExtras) window.StickmanExtras.onDashOrParry(this, 'parry', game);
 
                         if (attacker && Math.abs(attacker.x - this.x) < 165) {
                             if (attacker.ccImmunityTimer <= 0) {
@@ -4994,12 +5034,18 @@
                         baseDmg = Math.round(baseDmg * 1.35);
                         attacker.empoweredHit = false;
                     }
+                    if (window.StickmanExtras) {
+                        baseDmg = window.StickmanExtras.modifyOutgoingDamage(attacker, this, baseDmg, game);
+                    }
                 }
 
                 // Combo Scaling chống one-shot: hit 1-4: 100%, 5-6: 80%, 7-9: 65%, 10+: 45%
                 const nextHitNum = attacker ? (attacker.comboCount + 1) : 1;
                 const comboScale = Fighter.getComboScale(nextHitNum);
                 let totalDmg = Math.max(1, Math.round(baseDmg * comboScale));
+                if (window.StickmanExtras) {
+                    totalDmg = window.StickmanExtras.modifyIncomingDamage(this, totalDmg, game);
+                }
 
                 if (this.armorTimer > 0) {
                     totalDmg = Math.max(1, Math.round(totalDmg * 0.5));
@@ -5031,11 +5077,12 @@
                 }
 
                 const hasSuperArmor = this.superArmorTimer > 0;
+                const chaosKbMult = (game && game.chaos && game.chaos.active && game.chaos.rule && game.chaos.rule.kbMult) ? game.chaos.rule.kbMult : 1;
                 if (!hasSuperArmor) {
-                    this.vx = kbX;
-                    this.vy = kbY;
-                    if (kbY < -50) this.onGround = false;
-                    if (wallBounce) this.wallBounce = true;
+                    this.vx = kbX * chaosKbMult;
+                    this.vy = kbY * (chaosKbMult > 1 ? 1.15 : 1);
+                    if (this.vy < -50) this.onGround = false;
+                    if (wallBounce || Math.abs(this.vx) >= 480) this.wallBounce = true;
                 } else {
                     game.spawnFloatingText(this.x, this.y - 148, '🛡️ BÁ THỂ!', '#f59e0b', 0.92);
                 }
@@ -5093,6 +5140,9 @@
                 if (game.recordMatchHit && attacker) {
                     game.recordMatchHit(attacker, totalDmg, true);
                 }
+                if (window.StickmanExtras && attacker) {
+                    window.StickmanExtras.onAfterAttackHit(attacker, this, true, totalDmg, game);
+                }
 
                 game.hitstop = isHeavy ? 0.085 : 0.044;
                 game.shake = isHeavy ? 11.5 : 5.0;
@@ -5135,6 +5185,9 @@
                 this.vx = (kbX || -this.facing * 320) * 1.15;
                 this.vy = -380;
                 this.onGround = false;
+                if (game && game.startSlowMoKO) {
+                    game.startSlowMoKO(this.x, this.y);
+                }
                 game.onFighterKO(this);
             }
 
@@ -5269,6 +5322,12 @@
                 }
                 if (this.predTimer > 0) {
                     this.predTimer = Math.max(0, this.predTimer - dt);
+                }
+                if (window.StickmanExtras) {
+                    window.StickmanExtras.updateFighterPassive(this, dt);
+                }
+                if (game && game.chaos && game.chaos.active && game.chaos.rule && game.chaos.rule.infiniteEnergy) {
+                    this.energy = this.maxEnergy;
                 }
 
                 const moveX = aiCommand ? aiCommand.moveX : (game.canFight ? input.getMoveX(this.id) : 0);
@@ -5506,6 +5565,7 @@
                         game.sound.play('dash');
                         game.spawnBurst(this.x, this.y - 46, this.accent, 10, 260);
                         if (this.onGround) game.spawnDust(this.x, GROUND_Y, -dashDir, 6);
+                        if (window.StickmanExtras) window.StickmanExtras.onDashOrParry(this, 'dash', game);
                     } else if (wantUlt) {
                         this.startAttack('ult', game);
                     } else if (wantExFusion) {
@@ -5575,8 +5635,10 @@
                 }
 
                 // Cập nhật vật lý & giới hạn sàn đấu
-                this.x += this.vx * dt;
-                this.vy += GRAVITY * dt;
+                const chaosSpd = (game && game.chaos && game.chaos.active && game.chaos.rule && game.chaos.rule.speedMult) ? game.chaos.rule.speedMult : 1;
+                const chaosGrav = (game && game.chaos && game.chaos.active && game.chaos.rule && game.chaos.rule.gravityMult) ? game.chaos.rule.gravityMult : 1;
+                this.x += this.vx * (this.state === 'hitstun' || this.state === 'ko' ? 1 : chaosSpd) * dt;
+                this.vy += GRAVITY * chaosGrav * dt;
                 this.y += this.vy * dt;
 
                 if (this.y >= GROUND_Y) {
@@ -5595,15 +5657,18 @@
 
                 if (this.wallBounce && (this.x <= 56 || this.x >= WORLD_W - 56)) {
                     this.wallBounce = false;
-                    const bounceDir = this.x <= 56 ? 1 : -1;
-                    this.vx = bounceDir * 360;
-                    this.vy = -460;
-                    this.onGround = false;
-                    this.stunTimer = Math.max(this.stunTimer, 0.45);
-                    game.shake = Math.max(game.shake, 14);
-                    game.sound.play('earth');
-                    game.spawnShockwave(this.x, this.y - 55, '#fde047', 115);
-                    game.spawnFloatingText(this.x, this.y - 125, '💥 NẢY TƯỜNG!', '#fde047', 1.05);
+                    if (!window.StickmanExtras || window.StickmanExtras.canWallBounce(this)) {
+                        const bounceDir = this.x <= 56 ? 1 : -1;
+                        this.vx = bounceDir * 360;
+                        this.vy = -460;
+                        this.onGround = false;
+                        this.stunTimer = Math.max(this.stunTimer, 0.45);
+                        game.shake = Math.max(game.shake, 14);
+                        game.sound.play('earth');
+                        game.spawnShockwave(this.x, this.y - 55, '#fde047', 115);
+                        game.spawnSlashLine(this.x <= 56 ? 56 : WORLD_W - 56, this.y - 60, Math.PI * 0.5, 160, '#fde047', '#ffffff');
+                        game.spawnFloatingText(this.x, this.y - 125, '💥 NẢY TƯỜNG!', '#fde047', 1.05);
+                    }
                 }
                 this.x = Math.max(54, Math.min(WORLD_W - 54, this.x));
                 this.updateScarf(dt);
@@ -5855,6 +5920,24 @@
                         bHand = { x: shoulderX + f * 28, y: shoulderY + 10 };
                         weaponAngle = f === 1 ? 0 : Math.PI;
                     }
+                }
+
+                // Hào quang BOSS Tháp Arcade Tầng 10 (không dùng shadowBlur)
+                if (!isGhost && this.isBoss && this.state !== 'ko') {
+                    ctx.save();
+                    const pulse = 0.55 + Math.sin(this.animTime * 8) * 0.25;
+                    ctx.globalAlpha = pulse;
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(x, y - 54, 34, 62, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.ellipse(x, y - 54, 38, 66, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
                 }
 
                 // Khối băng phủ quanh người khi bị làm chậm
@@ -6570,6 +6653,9 @@
                 this.isQuickMatchAI = false;
                 this.quickFallbackTimer = null;
                 this.quickCountdownInterval = null;
+                this.arcade = { active: false, floor: 1, tower: [], carryHp: null };
+                this.chaos = { active: false, rule: null };
+                this.koSlowMo = null;
 
                 this.cacheDOM();
                 this.initUI();
@@ -6652,6 +6738,18 @@
                     btnSummaryRematch: document.getElementById('btnSummaryRematch'),
                     btnSummaryCharSelect: document.getElementById('btnSummaryCharSelect'),
                     btnSummaryMainMenu: document.getElementById('btnSummaryMainMenu'),
+                    pickModeArcade: document.getElementById('pickModeArcade'),
+                    btnToggleChaos: document.getElementById('btnToggleChaos'),
+                    btnOnlineChaos: document.getElementById('btnOnlineChaos'),
+                    arcadeFloorBadge: document.getElementById('arcadeFloorBadge'),
+                    chaosHudBadge: document.getElementById('chaosHudBadge'),
+                    arcadeNextModalOverlay: document.getElementById('arcadeNextModalOverlay'),
+                    arcadeModalBadge: document.getElementById('arcadeModalBadge'),
+                    arcadeModalTitle: document.getElementById('arcadeModalTitle'),
+                    arcadeModalDesc: document.getElementById('arcadeModalDesc'),
+                    arcadeModalReward: document.getElementById('arcadeModalReward'),
+                    btnArcadeNextFloor: document.getElementById('btnArcadeNextFloor'),
+                    btnArcadeExit: document.getElementById('btnArcadeExit'),
                     p1HpFill: document.getElementById('p1HpFill'),
                     p1HpTrail: document.getElementById('p1HpTrail'),
                     p1HpText: document.getElementById('p1HpText'),
@@ -6867,9 +6965,43 @@
 
                 this.dom.pickMode2P.addEventListener('click', () => { this.sound.unlock(); this.setMode('2p'); });
                 this.dom.pickModeAI.addEventListener('click', () => { this.sound.unlock(); this.setMode('ai'); });
+                if (this.dom.pickModeArcade) {
+                    this.dom.pickModeArcade.addEventListener('click', () => { this.sound.unlock(); this.setMode('arcade'); });
+                }
                 this.dom.pickModeOnline.addEventListener('click', () => { this.sound.unlock(); this.setMode('online'); });
                 if (this.dom.pickModeTraining) {
                     this.dom.pickModeTraining.addEventListener('click', () => { this.sound.unlock(); this.setMode('training'); });
+                }
+                if (this.dom.btnToggleChaos) {
+                    this.dom.btnToggleChaos.addEventListener('click', () => {
+                        this.sound.unlock();
+                        this.chaos.active = !this.chaos.active;
+                        this.updateChaosUI();
+                    });
+                }
+                if (this.dom.btnOnlineChaos) {
+                    this.dom.btnOnlineChaos.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (!this.net.socket || this.net.role !== 'p1') return;
+                        this.net.socket.emit('set_chaos_mode', { enabled: !this.chaos.active });
+                    });
+                }
+                if (this.dom.btnArcadeNextFloor) {
+                    this.dom.btnArcadeNextFloor.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (this.dom.arcadeNextModalOverlay) this.dom.arcadeNextModalOverlay.classList.add('hidden');
+                        this.arcade.floor += 1;
+                        this.startMatch();
+                    });
+                }
+                if (this.dom.btnArcadeExit) {
+                    this.dom.btnArcadeExit.addEventListener('click', () => {
+                        this.sound.unlock();
+                        if (this.dom.arcadeNextModalOverlay) this.dom.arcadeNextModalOverlay.classList.add('hidden');
+                        this.arcade.floor = 1;
+                        this.arcade.carryHp = null;
+                        this.openCharSelect();
+                    });
                 }
 
                 this.dom.btnCreateRoom.addEventListener('click', () => {
@@ -7166,13 +7298,15 @@
 
                 const sd1 = SKILL_DEFS[c1.id] || SKILL_DEFS.fire;
                 const sd2 = SKILL_DEFS[c2.id] || SKILL_DEFS.fire;
+                const p1Pass = (window.StickmanExtras && window.StickmanExtras.PASSIVE_DEFS[c1.id]) || null;
+                const p2Pass = (window.StickmanExtras && window.StickmanExtras.PASSIVE_DEFS[c2.id]) || null;
                 this.dom.p1PickName.textContent = c1.name;
                 this.dom.p1PickWeapon.textContent = `${c1.weapon} • ${c1.maxHp} HP`;
-                this.dom.p1SkillInfo.innerHTML = `<b class="text-amber-300">C1:</b> ${c1.specialName} • <b class="text-emerald-300">C2:</b> ${c1.skill2Name} • <b class="text-orange-300">C3:</b> ${sd1.skill3Name} • <b class="text-sky-300">W/S+U:</b> ${sd1.airVarName} / ${sd1.guardVarName} • <b class="text-yellow-300">Ult:</b> ${c1.superName}`;
+                this.dom.p1SkillInfo.innerHTML = `<b class="text-amber-300">C1:</b> ${c1.specialName} • <b class="text-emerald-300">C2:</b> ${c1.skill2Name} • <b class="text-orange-300">C3:</b> ${sd1.skill3Name} • <b class="text-yellow-300">Ult:</b> ${c1.superName}${p1Pass ? `<div class="mt-0.5 text-amber-200/90"><b>Nội tại (${p1Pass.name}):</b> ${p1Pass.desc}</div>` : ''}`;
 
                 this.dom.p2PickName.textContent = c2.name;
                 this.dom.p2PickWeapon.textContent = `${c2.weapon} • ${c2.maxHp} HP`;
-                this.dom.p2SkillInfo.innerHTML = `<b class="text-cyan-300">C1:</b> ${c2.specialName} • <b class="text-emerald-300">C2:</b> ${c2.skill2Name} • <b class="text-orange-300">C3:</b> ${sd2.skill3Name} • <b class="text-sky-300">W/S+U:</b> ${sd2.airVarName} / ${sd2.guardVarName} • <b class="text-yellow-300">Ult:</b> ${c2.superName}`;
+                this.dom.p2SkillInfo.innerHTML = `<b class="text-cyan-300">C1:</b> ${c2.specialName} • <b class="text-emerald-300">C2:</b> ${c2.skill2Name} • <b class="text-orange-300">C3:</b> ${sd2.skill3Name} • <b class="text-yellow-300">Ult:</b> ${c2.superName}${p2Pass ? `<div class="mt-0.5 text-cyan-200/90"><b>Nội tại (${p2Pass.name}):</b> ${p2Pass.desc}</div>` : ''}`;
             }
 
             getLocalCosmetic(charId) {
@@ -7211,6 +7345,14 @@
                     p2Cos = this.net.role === 'p2' ? this.getLocalCosmetic(c2.id) : (this.net.p2Cosmetic && this.net.p2Cosmetic.skin ? { ...this.net.p2Cosmetic.skin, trail: this.net.p2Cosmetic.trail } : null);
                 } else {
                     p1Cos = this.getLocalCosmetic(c1.id);
+                    if (this.mode === 'arcade' && this.arcade && this.arcade.tower.length) {
+                        const fl = this.arcade.tower[this.arcade.floor - 1];
+                        if (fl && fl.isBoss) {
+                            p2Cos = { isBoss: true, hpMult: fl.hpMult, color: '#ef4444', accent: '#fde047', coreColor: '#ffffff' };
+                        } else if (fl && fl.hpMult && fl.hpMult !== 1) {
+                            p2Cos = { hpMult: fl.hpMult };
+                        }
+                    }
                 }
                 this.p1.applyCharacter(c1, p1Cos);
                 this.p2.applyCharacter(c2, p2Cos);
@@ -7231,16 +7373,21 @@
 
             setMode(newMode) {
                 this.clearQuickFallbackTimer();
-                if (newMode !== 'ai') {
+                if (newMode !== 'ai' && newMode !== 'arcade') {
                     this.isQuickMatchAI = false;
                     this.aiOppName = null;
+                }
+                if (newMode !== 'arcade') {
+                    this.arcade.active = false;
+                    this.arcade.floor = 1;
+                    this.arcade.carryHp = null;
                 }
                 if (this.mode === 'online' && newMode !== 'online' && this.net.roomCode) {
                     this.leaveOnlineRoom();
                 }
                 this.mode = newMode;
                 this.input.onlineCombined = (newMode === 'online');
-                this.input.proMode = (newMode === 'ai' || newMode === 'online' || newMode === 'training');
+                this.input.proMode = (newMode === 'ai' || newMode === 'arcade' || newMode === 'online' || newMode === 'training');
                 if (newMode === 'training') {
                     this.training.active = true;
                     this.training.isOnline = false;
@@ -7259,31 +7406,62 @@
             }
 
             toggleMode() {
-                const order = ['2p', 'ai', 'training', 'online'];
+                const order = ['2p', 'ai', 'arcade', 'training', 'online'];
                 const next = order[(order.indexOf(this.mode) + 1) % order.length];
                 this.setMode(next);
+            }
+
+            updateChaosUI() {
+                if (this.dom.btnToggleChaos) {
+                    this.dom.btnToggleChaos.textContent = this.chaos.active ? '🎲 Chaos: BẬT' : '🎲 Chaos: Tắt';
+                    this.dom.btnToggleChaos.classList.toggle('bg-fuchsia-500/25', this.chaos.active);
+                    this.dom.btnToggleChaos.classList.toggle('border-fuchsia-400', this.chaos.active);
+                }
+                if (this.dom.btnOnlineChaos) {
+                    this.dom.btnOnlineChaos.textContent = this.chaos.active ? '🎲 Chaos: BẬT' : '🎲 Chaos: Tắt';
+                    this.dom.btnOnlineChaos.classList.toggle('bg-fuchsia-500/25', this.chaos.active);
+                    this.dom.btnOnlineChaos.disabled = (this.net.role !== 'p1');
+                }
+                if (this.dom.chaosHudBadge) {
+                    this.dom.chaosHudBadge.classList.toggle('hidden', !this.chaos.active);
+                    if (this.chaos.active && this.chaos.rule) {
+                        this.dom.chaosHudBadge.textContent = `🎲 ${this.chaos.rule.name}`;
+                    } else {
+                        this.dom.chaosHudBadge.textContent = '🎲 CHAOS';
+                    }
+                }
             }
 
             updateModeUI() {
                 const m = this.mode;
                 const badgeText = m === 'ai'
                     ? 'Chế độ: 1P vs AI'
-                    : (m === 'training' ? 'Chế độ: Luyện Tập' : (m === 'online' ? (this.net.roomMode === 'training' ? 'Chế độ: Luyện Tập Online' : 'Chế độ: Online 1v1') : 'Chế độ: 2 Người Chơi'));
-                const btnText = m === 'ai' ? 'Chế độ: vs AI' : (m === 'training' ? 'Chế độ: Tập' : (m === 'online' ? 'Chế độ: Online' : 'Chế độ: 2P'));
+                    : (m === 'arcade' ? `Chế độ: Tháp Arcade (${this.arcade.floor}/10)` : (m === 'training' ? 'Chế độ: Luyện Tập' : (m === 'online' ? (this.net.roomMode === 'training' ? 'Chế độ: Luyện Tập Online' : 'Chế độ: Online 1v1') : 'Chế độ: 2 Người Chơi')));
+                const btnText = m === 'ai' ? 'Chế độ: vs AI' : (m === 'arcade' ? 'Chế độ: Arcade' : (m === 'training' ? 'Chế độ: Tập' : (m === 'online' ? 'Chế độ: Online' : 'Chế độ: 2P')));
                 const modalNextText = m === '2p'
                     ? '🤖 Đổi sang: Đấu với AI'
-                    : (m === 'ai' ? '🥊 Đổi sang: Luyện Tập' : (m === 'training' ? '🌐 Đổi sang: Online 1v1' : '👥 Đổi sang: 2 Người Chơi'));
+                    : (m === 'ai' ? '🏔️ Đổi sang: Tháp Arcade' : (m === 'arcade' ? '🥊 Đổi sang: Luyện Tập' : (m === 'training' ? '🌐 Đổi sang: Online 1v1' : '👥 Đổi sang: 2 Người Chơi')));
 
                 this.dom.modeBadge.textContent = badgeText;
                 this.dom.modeBtnText.textContent = btnText;
                 this.dom.modalModeBtn.textContent = modalNextText;
-                this.dom.p2Tag.textContent = m === 'ai' ? 'AI' : (m === 'training' ? 'DUMMY' : 'P2');
-                this.dom.p2PickLabel.textContent = m === 'ai' ? 'AI' : (m === 'training' ? 'Dummy' : 'P2');
+                this.dom.p2Tag.textContent = m === 'ai' ? 'AI' : (m === 'arcade' ? (this.arcade.floor === 10 ? 'BOSS' : 'TẦNG ' + this.arcade.floor) : (m === 'training' ? 'DUMMY' : 'P2'));
+                this.dom.p2PickLabel.textContent = m === 'ai' ? 'AI' : (m === 'arcade' ? 'Arcade' : (m === 'training' ? 'Dummy' : 'P2'));
+
+                if (this.dom.arcadeFloorBadge) {
+                    this.dom.arcadeFloorBadge.classList.toggle('hidden', m !== 'arcade');
+                    this.dom.arcadeFloorBadge.textContent = this.arcade.floor === 10 ? '👑 BOSS TẦNG 10 / 10' : `TẦNG ${this.arcade.floor} / 10`;
+                }
+                this.updateChaosUI();
 
                 this.dom.pickMode2P.classList.toggle('border-rose-400/60', m === '2p');
                 this.dom.pickMode2P.classList.toggle('bg-rose-500/20', m === '2p');
                 this.dom.pickModeAI.classList.toggle('border-cyan-400/60', m === 'ai');
                 this.dom.pickModeAI.classList.toggle('bg-cyan-500/20', m === 'ai');
+                if (this.dom.pickModeArcade) {
+                    this.dom.pickModeArcade.classList.toggle('border-rose-400/75', m === 'arcade');
+                    this.dom.pickModeArcade.classList.toggle('bg-rose-500/20', m === 'arcade');
+                }
                 if (this.dom.pickModeTraining) {
                     this.dom.pickModeTraining.classList.toggle('border-amber-400/60', m === 'training');
                     this.dom.pickModeTraining.classList.toggle('bg-amber-500/20', m === 'training');
@@ -7481,9 +7659,11 @@
                     return;
                 }
                 this.paused = false;
+                this.koSlowMo = null;
                 this.dom.pauseText.textContent = 'Tạm Dừng';
                 this.dom.modalOverlay.classList.add('hidden');
                 if (this.dom.summaryModalOverlay) this.dom.summaryModalOverlay.classList.add('hidden');
+                if (this.dom.arcadeNextModalOverlay) this.dom.arcadeNextModalOverlay.classList.add('hidden');
                 document.body.classList.remove('in-main-menu');
                 this.p1.wins = 0;
                 this.p2.wins = 0;
@@ -7493,17 +7673,52 @@
                     p2: { dmg: 0, hits: 0, maxCombo: 0, parries: 0 }
                 };
                 this.matchStartTime = performance.now();
+
+                if (this.mode === 'arcade' && window.StickmanExtras) {
+                    if (!this.arcade.tower.length || this.arcade.floor <= 1) {
+                        this.arcade.floor = 1;
+                        this.arcade.carryHp = null;
+                        this.arcade.tower = window.StickmanExtras.getArcadeTowerConfig(this.p1CharIdx);
+                    }
+                    const fl = this.arcade.tower[this.arcade.floor - 1];
+                    if (fl) {
+                        this.p2CharIdx = fl.charIdx;
+                        this.aiOppName = fl.isBoss ? `👑 BOSS ${CHARACTERS[fl.charIdx].name}` : `Tầng ${fl.floor}`;
+                    }
+                    this.updateModeUI();
+                }
+
                 this.applyPickedCharacters();
+                if (this.mode === 'arcade' && this.arcade.carryHp !== null && this.arcade.floor > 1) {
+                    this.p1.hp = Math.min(this.p1.maxHp, Math.max(1, this.arcade.carryHp));
+                }
                 this.startRound();
                 this.updateMobileTouchVisibility();
             }
 
             startRound() {
                 this.clearArenaEffects();
+                this.koSlowMo = null;
                 this.input.clearBuffers();
+                const keepArcadeHp = (this.mode === 'arcade' && this.round === 1 && this.arcade.carryHp !== null && this.arcade.floor > 1)
+                    ? Math.min(this.p1.maxHp, Math.max(1, this.arcade.carryHp))
+                    : null;
                 this.p1.reset();
                 this.p2.reset();
+                if (keepArcadeHp !== null) this.p1.hp = keepArcadeHp;
                 this.roundTimer = ROUND_TIME;
+
+                if (this.chaos.active && window.StickmanExtras && !(this.mode === 'online' && this.net.role === 'p2')) {
+                    this.chaos.rule = window.StickmanExtras.rollChaosRule(this.chaos.rule ? this.chaos.rule.id : null);
+                    this.updateChaosUI();
+                    if (this.mode === 'online' && this.net.role === 'p1') {
+                        this.emitHostEvent({ type: 'chaosRule', rule: this.chaos.rule });
+                    }
+                } else if (!this.chaos.active) {
+                    this.chaos.rule = null;
+                    this.updateChaosUI();
+                }
+
                 if (this.training && this.training.active) {
                     this.p1.energy = 100;
                     this.p2.energy = 100;
@@ -7522,7 +7737,13 @@
                 this.phase = 'intro';
                 this.phaseTimer = 1.45;
                 this.canFight = false;
-                this.showBanner(`HIỆP ${this.round}`, `${this.p1.name} vs ${this.p2.name}`);
+                const introSub = (this.chaos.active && this.chaos.rule)
+                    ? `🎲 ${this.chaos.rule.name}: ${this.chaos.rule.desc}`
+                    : `${this.p1.name} vs ${this.p2.name}`;
+                const introTitle = this.mode === 'arcade'
+                    ? (this.arcade.floor === 10 ? `BOSS TẦNG 10!` : `TẦNG ${this.arcade.floor} • HIỆP ${this.round}`)
+                    : `HIỆP ${this.round}`;
+                this.showBanner(introTitle, introSub);
                 this.syncHUD();
             }
 
@@ -7673,16 +7894,57 @@
                 this.syncHUD();
             }
 
+            startSlowMoKO(x, y) {
+                this.koSlowMo = { active: true, timer: 0.65, timeScale: 0.22, focusX: x, focusY: y - 54 };
+                if (this.mode === 'online' && this.net.role === 'p1') {
+                    this.emitHostEvent({ type: 'koSlowMo', x, y });
+                }
+            }
+
             finishMatch() {
                 this.phase = 'matchOver';
+                this.koSlowMo = null;
+                this.cameraZoom = 1;
                 this.hideBanner();
                 const p1Won = this.p1.wins >= WINS_NEEDED;
                 const champ = p1Won ? this.p1 : this.p2;
-                const p2DisplayName = (this.mode === 'ai' && this.aiOppName)
+                const p2DisplayName = ((this.mode === 'ai' || this.mode === 'arcade') && this.aiOppName)
                     ? `${this.aiOppName} (${this.p2.name})`
                     : (this.mode === 'ai' ? `AI ${this.p2.name}` : `P2 ${this.p2.name}`);
                 const winnerLabel = p1Won ? `P1 ${champ.name}` : p2DisplayName;
                 const durationSec = Math.max(1, Math.round((performance.now() - (this.matchStartTime || performance.now())) / 1000));
+
+                // Xử lý Tháp Arcade 10 tầng
+                if (this.mode === 'arcade' && window.StickmanExtras && window.StickmanProgression) {
+                    const floor = this.arcade.floor;
+                    if (p1Won && floor < 10) {
+                        const rew = window.StickmanExtras.getArcadeFloorReward(floor);
+                        const res = window.StickmanProgression.grantArcadeReward({ floor, xp: rew.xp, coins: rew.coins, clearedTower: false });
+                        const missingHp = Math.max(0, this.p1.maxHp - this.p1.hp);
+                        const healAmt = Math.round(missingHp * 0.4);
+                        this.arcade.carryHp = Math.min(this.p1.maxHp, this.p1.hp + healAmt);
+                        const nextFl = this.arcade.tower[floor];
+                        const nextChar = nextFl ? CHARACTERS[nextFl.charIdx] : CHARACTERS[0];
+
+                        if (this.dom.arcadeNextModalOverlay) {
+                            this.dom.arcadeModalBadge.textContent = `THÁP ARCADE • TẦNG ${floor} / 10`;
+                            this.dom.arcadeModalTitle.textContent = `✅ VƯỢT TẦNG ${floor}!`;
+                            this.dom.arcadeModalDesc.textContent = `Hồi phục +${healAmt} HP (40% máu đã mất). Tầng ${floor + 1}: ${nextFl && nextFl.isBoss ? '👑 BOSS ' : ''}${nextChar.emoji} ${nextChar.name}`;
+                            this.dom.arcadeModalReward.textContent = `Thưởng: +${res.xpGained} XP • +${res.coinsGained} Xu 🪙${res.leveledUp ? ` • 🎉 LÊN CẤP Lv.${res.newLevel}!` : ''}`;
+                            this.dom.arcadeNextModalOverlay.classList.remove('hidden');
+                            this.updateMobileTouchVisibility();
+                            return;
+                        }
+                    } else if (p1Won && floor >= 10) {
+                        const rew = window.StickmanExtras.getArcadeFloorReward(10);
+                        window.StickmanProgression.grantArcadeReward({ floor: 10, xp: rew.xp, coins: rew.coins, clearedTower: true });
+                        this.arcade.floor = 1;
+                        this.arcade.carryHp = null;
+                    } else if (!p1Won) {
+                        this.arcade.floor = 1;
+                        this.arcade.carryHp = null;
+                    }
+                }
 
                 if (this.mode === 'online' && this.net.role === 'p1') {
                     this.emitHostEvent({
@@ -7865,6 +8127,9 @@
                     this.net.opponentConnected = Boolean(data.opponentConnected);
                     this.net.p1Ready = Boolean(data.p1Ready);
                     this.net.p2Ready = Boolean(data.p2Ready);
+                    if (data.chaosEnabled !== undefined) {
+                        this.chaos.active = Boolean(data.chaosEnabled);
+                    }
                     if (data.p1Cosmetic !== undefined) this.net.p1Cosmetic = data.p1Cosmetic;
                     if (data.p2Cosmetic !== undefined) this.net.p2Cosmetic = data.p2Cosmetic;
                     if (data.trainingConfig) {
@@ -7935,6 +8200,7 @@
 
                 socket.on('match_start', (data) => {
                     this.clearQuickFallbackTimer();
+                    if (data.chaosEnabled !== undefined) this.chaos.active = Boolean(data.chaosEnabled);
                     if (data.p1Cosmetic !== undefined) this.net.p1Cosmetic = data.p1Cosmetic;
                     if (data.p2Cosmetic !== undefined) this.net.p2Cosmetic = data.p2Cosmetic;
                     this.net.roomMode = data.mode || 'battle';
@@ -8146,6 +8412,12 @@
                     this.dom.centerBanner.classList.remove('hidden');
                 } else if (evt.type === 'hideBanner') {
                     this.dom.centerBanner.classList.add('hidden');
+                } else if (evt.type === 'koSlowMo') {
+                    this.koSlowMo = { active: true, timer: 0.65, timeScale: 0.22, focusX: evt.x, focusY: evt.y - 54 };
+                } else if (evt.type === 'chaosRule') {
+                    this.chaos.active = true;
+                    this.chaos.rule = evt.rule || null;
+                    this.updateChaosUI();
                 } else if (evt.type === 'matchOver') {
                     this.p1.wins = evt.p1Wins;
                     this.p2.wins = evt.p2Wins;
@@ -8996,23 +9268,32 @@
                     return cmd;
                 }
 
+                const isArcade = this.mode === 'arcade';
+                const floor = isArcade ? this.arcade.floor : 5;
+                const aiSkillRate = isArcade
+                    ? (floor <= 3 ? 0.55 : (floor <= 6 ? 0.95 : (floor <= 9 ? 1.25 : 1.45)))
+                    : 1.0;
+
                 // Phản xạ đỡ hoặc nhảy né đạn bay tới
                 const incomingProj = this.projectiles.find(p => p.owner === this.p1 && Math.abs(p.x - this.p2.x) < 175);
-                if (incomingProj) {
-                    if (Math.random() < 0.08 && this.p2.onGround) cmd.jump = true;
+                if (incomingProj && Math.random() < 0.8 * aiSkillRate) {
+                    if (Math.random() < 0.08 * aiSkillRate && this.p2.onGround) cmd.jump = true;
                     else cmd.guard = true;
                     return cmd;
                 }
 
-                if (this.p1.state === 'attack' && dist < 130 && Math.random() < 0.09) {
-                    this.aiGuardTimer = 0.26;
+                if (this.p1.state === 'attack' && dist < 130 && Math.random() < 0.09 * aiSkillRate) {
+                    this.aiGuardTimer = floor === 10 ? 0.22 : 0.26;
                     cmd.guard = true;
                     return cmd;
                 }
 
                 this.aiThinkTimer -= dt;
                 if (this.aiThinkTimer <= 0) {
-                    this.aiThinkTimer = 0.16 + Math.random() * 0.16;
+                    const baseDelay = isArcade
+                        ? (floor <= 3 ? 0.28 : (floor <= 6 ? 0.17 : (floor <= 9 ? 0.11 : 0.08)))
+                        : 0.16;
+                    this.aiThinkTimer = baseDelay + Math.random() * 0.14;
                     if (this.p2.energy >= 100 && this.p2.getCd('ult') <= 0 && dist < 520 && Math.random() < 0.65) {
                         cmd.ult = true;
                     } else if (this.p2.energy >= 55 && this.p2.getCd('exFusion') <= 0 && dist < 340 && Math.random() < 0.22) {
@@ -9218,7 +9499,7 @@
                     }
                 }
 
-                const p2Cmd = this.mode === 'ai'
+                const p2Cmd = (this.mode === 'ai' || this.mode === 'arcade')
                     ? this.computeAI(dt)
                     : (this.mode === 'training'
                         ? this.computeDummyAI(dt)
@@ -9256,10 +9537,13 @@
                     }
                 }
 
-                // Kiểm tra va chạm cận chiến
+                // Kiểm tra Đọ Chiêu (Clash) & va chạm cận chiến
                 if (this.canFight) {
-                    this.checkMeleeHit(this.p1, this.p2);
-                    this.checkMeleeHit(this.p2, this.p1);
+                    const clashed = window.StickmanExtras && window.StickmanExtras.checkAndTriggerClash(this.p1, this.p2, this);
+                    if (!clashed) {
+                        this.checkMeleeHit(this.p1, this.p2);
+                        this.checkMeleeHit(this.p2, this.p1);
+                    }
                 }
 
                 // Cập nhật đạn chiêu thức & chặn/hủy đạn từ Tường/EMP
@@ -9615,7 +9899,7 @@
                 const p2En = Math.floor(this.p2.energy);
 
                 const p1Label = `${this.p1.char.emoji} ${this.p1.name}`;
-                const p2Label = (this.mode === 'ai' && this.aiOppName)
+                const p2Label = ((this.mode === 'ai' || this.mode === 'arcade') && this.aiOppName)
                     ? `${this.aiOppName} (${this.p2.name}) ${this.p2.char.emoji}`
                     : `${this.p2.name} ${this.p2.char.emoji}`;
                 if (c.p1Label !== p1Label) {
@@ -10479,8 +10763,20 @@
 
             loop(now) {
                 try {
-                    const dt = Math.min(0.033, Math.max(0.001, (now - this.lastTs) / 1000));
+                    const rawDt = Math.min(0.033, Math.max(0.001, (now - this.lastTs) / 1000));
                     this.lastTs = now;
+                    let dt = rawDt;
+                    if (this.koSlowMo && this.koSlowMo.active) {
+                        this.koSlowMo.timer -= rawDt;
+                        dt = rawDt * this.koSlowMo.timeScale;
+                        this.cameraZoom = 1.24;
+                        this.cameraFocusX = this.koSlowMo.focusX;
+                        this.cameraFocusY = this.koSlowMo.focusY;
+                        if (this.koSlowMo.timer <= 0) {
+                            this.koSlowMo = null;
+                            this.cameraZoom = 1;
+                        }
+                    }
                     this.fpsFrames++;
                     if (now - this.fpsLastTs >= 500) {
                         const fps = Math.min(120, Math.round((this.fpsFrames * 1000) / (now - this.fpsLastTs)));
