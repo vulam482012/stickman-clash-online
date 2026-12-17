@@ -93,6 +93,8 @@ function getLobbyPayload(room, role) {
     return {
         roomCode: room.code,
         role,
+        mode: room.mode || 'battle',
+        trainingConfig: room.trainingConfig || { noCooldown: false, infiniteEnergy: false, autoHeal: true },
         p1Char: room.p1Char,
         p2Char: room.p2Char,
         p1Ready: room.p1Ready,
@@ -116,12 +118,15 @@ io.on('connection', (socket) => {
         if (typeof cb === 'function') cb(clientTs);
     });
 
-    // Tạo phòng mới
-    socket.on('create_room', () => {
+    // Tạo phòng mới (hỗ trợ cả battle và training)
+    socket.on('create_room', (payload) => {
         leaveCurrentRoom(socket);
         const code = generateRoomCode();
+        const mode = (payload && payload.mode === 'training') ? 'training' : 'battle';
         const room = {
             code,
+            mode,
+            trainingConfig: { noCooldown: false, infiniteEnergy: false, autoHeal: true },
             p1: socket.id,
             p2: null,
             p1Char: 0,
@@ -190,6 +195,8 @@ io.on('connection', (socket) => {
                 const code = generateRoomCode();
                 const room = {
                     code,
+                    mode: 'battle',
+                    trainingConfig: { noCooldown: false, infiniteEnergy: false, autoHeal: true },
                     p1: waitingId,
                     p2: socket.id,
                     p1Char: 0,
@@ -261,10 +268,60 @@ io.on('connection', (socket) => {
             room.p1Rematch = false;
             room.p2Rematch = false;
             io.to(room.code).emit('match_start', {
+                mode: room.mode || 'battle',
+                trainingConfig: room.trainingConfig || { noCooldown: false, infiniteEnergy: false, autoHeal: true },
                 p1Char: room.p1Char,
                 p2Char: room.p2Char
             });
         }
+    });
+
+    // Chuyển chế độ phòng (Đấu thường <-> Luyện Tập Online)
+    socket.on('set_room_mode', (payload) => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || room.p1 !== socket.id || room.inMatch) return;
+        room.mode = (payload && payload.mode === 'training') ? 'training' : 'battle';
+        room.p1Ready = false;
+        room.p2Ready = false;
+        emitLobbyState(room);
+    });
+
+    // Đồng bộ cấu hình & đổi tướng trực tiếp trong Luyện Tập Online
+    socket.on('training_update_config', (cfg) => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || room.mode !== 'training') return;
+        room.trainingConfig = {
+            noCooldown: Boolean(cfg && cfg.noCooldown),
+            infiniteEnergy: Boolean(cfg && cfg.infiniteEnergy),
+            autoHeal: cfg && cfg.autoHeal !== undefined ? Boolean(cfg.autoHeal) : true
+        };
+        io.to(room.code).emit('training_config_synced', room.trainingConfig);
+    });
+
+    socket.on('training_swap_char', (payload) => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || room.mode !== 'training') return;
+        const charIdx = Number(payload && payload.charIdx);
+        if (!Number.isInteger(charIdx) || charIdx < 0 || charIdx > 9) return;
+        const target = (payload && (payload.target === 'p1' || payload.target === 'p2'))
+            ? payload.target
+            : (room.p1 === socket.id ? 'p1' : 'p2');
+        if (target === 'p1') room.p1Char = charIdx;
+        else room.p2Char = charIdx;
+        io.to(room.code).emit('training_char_swapped', {
+            p1Char: room.p1Char,
+            p2Char: room.p2Char
+        });
+    });
+
+    socket.on('training_reset', () => {
+        const code = socketRoom.get(socket.id);
+        const room = code ? rooms.get(code) : null;
+        if (!room || room.mode !== 'training') return;
+        io.to(room.code).emit('training_reset_synced');
     });
 
     // Chuyển tiếp input của P2 lên Host (P1)
@@ -310,6 +367,8 @@ io.on('connection', (socket) => {
             room.p1Rematch = false;
             room.p2Rematch = false;
             io.to(room.code).emit('match_start', {
+                mode: room.mode || 'battle',
+                trainingConfig: room.trainingConfig || { noCooldown: false, infiniteEnergy: false, autoHeal: true },
                 p1Char: room.p1Char,
                 p2Char: room.p2Char
             });
