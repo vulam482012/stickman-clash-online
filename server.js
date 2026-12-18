@@ -356,12 +356,22 @@ io.on('connection', (socket) => {
         io.to(room.code).emit('training_reset_synced');
     });
 
-    // Chuyển tiếp input của P2 lên Host (P1)
+    // Chuyển tiếp input chuẩn hóa của P2 lên Host (P1)
     socket.on('p2_input', (inputState) => {
         const code = socketRoom.get(socket.id);
         const room = code ? rooms.get(code) : null;
-        if (!room || !room.p1 || room.p2 !== socket.id) return;
-        io.to(room.p1).emit('p2_input', inputState);
+        if (!room || !room.p1 || room.p2 !== socket.id || !inputState || typeof inputState !== 'object') return;
+        io.to(room.p1).emit('p2_input', {
+            left: Boolean(inputState.left),
+            right: Boolean(inputState.right),
+            jump: Boolean(inputState.jump),
+            block: Boolean(inputState.block),
+            attack: Boolean(inputState.attack),
+            dash: inputState.dash === -1 || inputState.dash === 1 || inputState.dash === true ? inputState.dash : null,
+            skill1: Boolean(inputState.skill1),
+            skill2: Boolean(inputState.skill2),
+            ult: Boolean(inputState.ult)
+        });
     });
 
     // Chuyển tiếp snapshot trạng thái từ Host (P1) xuống P2
