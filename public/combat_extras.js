@@ -14,7 +14,7 @@
         },
         hammer: {
             name: 'Thép Cứng',
-            desc: 'Giảm 25% sát thương nhận vào khi đang vung Trọng kích hoặc Skill nặng.',
+            desc: 'Giảm 25% sát thương nhận vào khi đang vung đòn kết thúc Combo hoặc Chiêu thức.',
             color: '#fde047'
         },
         ice: {
@@ -150,7 +150,7 @@
 
     function modifyIncomingDamage(defender, baseDmg, game) {
         if (!defender || !defender.char) return baseDmg;
-        if (defender.char.id === 'hammer' && defender.state === 'attack' && defender.attackData && defender.attackData.name !== 'light') {
+        if (defender.char.id === 'hammer' && defender.state === 'attack' && defender.attackData && (defender.attackData.heavy || defender.attackData.name === 'comboFinisher' || defender.attackData.name === 'projectile' || defender.attackData.name === 'superBeam')) {
             if (game) {
                 game.spawnFloatingText(defender.x, defender.y - 130, '🛡️ THÉP CỨNG!', '#fde047', 0.85);
             }
